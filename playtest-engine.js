@@ -14,14 +14,24 @@ function sound(n,volume=.42){let src=rawAsset(n);if(!src||!save.sound)return;let
 function playMusic(){if(!save.music)return;if(!music){let src=rawAsset('_Getaway - Naughty Monster');if(!src)return;music=new Audio(src);music.loop=true;music.volume=.38}music.play().catch(()=>{})}
 function landingFeedback(){sound('Landing5',.56)}
 function message(t){toast=t;toastTime=G.elapsed+1.6}
-function start(){configureViewport(testConfig);G={mode:'campaign',world:makeWorld(testConfig.level),elapsed:0,camera:0,particles:[],shots:[],paused:false,over:false};G.player=racer();G.player.lives=testConfig.lives;attachRacer(G.player,G.world.wheels[0],false,-Math.PI/2);hud();playMusic()}
+function start(){configureViewport(testConfig);G={mode:'campaign',world:makeWorld(testConfig.level),elapsed:0,camera:0,particles:[],shots:[],paused:false,over:false};G.player=racer();G.camera=cameraAt(G.player.x);G.player.lives=testConfig.lives;attachRacer(G.player,G.world.wheels[0],false,-Math.PI/2);hud();playMusic()}
 function hud(){ui.innerHTML='<div class="hud"><div id="stats"></div><button id="pause">Pause</button></div><div id="toast"></div><div class="controls"><button id="parry">PARRY · F</button><button id="jump">JUMP · SPACE</button></div>';let pb=document.getElementById('pause'),hudCfg=testConfig.hud||{},controls=Math.max(24,Math.min(300,hudCfg.controls||64));pb.onclick=pause;if(pb.style){pb.style.width=controls+'px';pb.style.height=controls+'px';pb.style.display=hudCfg.pause===false?'none':'';if(hudCfg.pauseImage){pb.textContent='';pb.style.background='transparent url('+hudCfg.pauseImage+') center/contain no-repeat';pb.style.border='none';pb.setAttribute('aria-label','Pause')}}for(const id of ['parry','jump']){let b=document.getElementById(id);if(b.style){b.style.minHeight=controls*.72+'px';b.style.fontSize=Math.max(12,controls*.24)+'px';b.style.padding='0 '+controls*.28+'px'}}document.getElementById('jump').onpointerdown=e=>{e.preventDefault();action()};bindParryControl();updateHUD()}
 function updateHUD(){let el=document.getElementById('stats');if(el)el.textContent='';let t=document.getElementById('toast');if(t)t.textContent=toastTime>G.elapsed?toast:''}
 function action(){if(G&&!G.paused&&!G.over){playMusic();launch(G.player)}}
 function pause(){if(!G||G.over)return;G.paused=true;music?.pause();ui.innerHTML='<div class="panel"><h2>Paused</h2><button id="resume">Resume</button><button id="retry">Restart</button><button id="exit">Back to maker</button></div>';document.getElementById('resume').onclick=()=>{G.paused=false;hud();playMusic()};document.getElementById('retry').onclick=start;if(standalone)document.getElementById('exit').remove();else document.getElementById('exit').onclick=closeTest}
 function closeTest(){music?.pause();parent.postMessage({type:'test-close'},'*')}
 function finish(win,reason,withSound=true){if(!G||G.over)return;G.over=true;music?.pause();if(withSound)sound(win?'end-of-level-sound':'Death1');ui.innerHTML='<div class="panel"><h2 id="result"></h2><p id="reason"></p><p id="score"></p><button id="retry">Play again</button><button id="exit">Back to maker</button></div>';document.getElementById('result').textContent=win?'Level complete!':'Game over';document.getElementById('reason').textContent=reason;document.getElementById('score').textContent='Score: '+runScore();document.getElementById('retry').onclick=start;if(standalone)document.getElementById('exit').remove();else document.getElementById('exit').onclick=closeTest}
-function step(dt){if(!G||G.paused||G.over)return;G.elapsed+=dt;for(let w of G.world.wheels)w.rot+=w.omega*dt;stepRacer(G.player,dt);if(!G.over)stepObjects(dt);G.camera+=(Math.max(0,G.player.x-W*.244/gameZoom())-G.camera)*Math.min(1,dt*5);for(let p of G.particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=250*dt;p.life-=dt}G.particles=G.particles.filter(p=>p.life>0);updateHUD()}
+function cameraAt(x){return Math.max(0,x-W*.244/gameZoom())}
+function trackFlight(dt){
+ const p=G.player;
+ // A rider moves around the rim even when the camera should stay fixed.
+ if(p.wheel>=0||G.over)return;
+ // Ease into the landing position before contact, including long rocket flights.
+ const remaining=p.guided&&!p.missedLaunch?p.duration-p.air:Infinity;
+ const follow=Math.min(1,dt*Math.max(5,2/Math.max(dt,remaining)));
+ G.camera+=(cameraAt(p.x)-G.camera)*follow;
+}
+function step(dt){if(!G||G.paused||G.over)return;G.elapsed+=dt;for(let w of G.world.wheels)w.rot+=w.omega*dt;stepRacer(G.player,dt);if(!G.over)stepObjects(dt);trackFlight(dt);for(let p of G.particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=250*dt;p.life-=dt}G.particles=G.particles.filter(p=>p.life>0);updateHUD()}
 function frame(t){let dt=Math.min((t-last)/1000,.1);last=t;acc+=dt;while(acc>=1/120){step(1/120);acc-=1/120}draw();requestAnimationFrame(frame)}
 function testImage(src){return new Promise(resolve=>{if(!src)return resolve(null);let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=src})}
 const standalone=document.getElementById('jump-archive-project');
@@ -63,7 +73,7 @@ function runScore(){let p=G.player;return p.maxWheel*100+p.coins*10+(p.parries||
 function sceneView(){let z=gameZoom(),w=G.world.wheels[Math.max(0,G.player.wheel>=0?G.player.wheel:G.player.lastWheel)]||G.world.wheels[0];return {z,y:H*.68-w.y*z}}
 function launch(p,angle=null,power=625){if(!G||p.done||G.over||G.paused)return;if(p.wheel<0){stackJump(p);return}let ws=G.world.wheels,index=p.wheel+1;if(index>=ws.length)return;let w=ws[p.wheel],target=ws[index];pinRacer(p,w);if(w.type===8){firePlatformCannon(p,w,target,index);return}beginHop(p,target,index)}
 function bestShot(p){if(p.wheel<0)return null;let target=G.world.wheels[p.wheel+1];if(!target)return null;let plan=hopPlan(p,target),angle=Math.atan2(plan.vy,plan.vx),goal=Math.atan2(target.y-rideRadius(p,target)-p.y,target.x-p.x);return {angle:goal,power:Math.hypot(plan.vx,plan.vy),err:Math.abs(Math.atan2(Math.sin(goal-p.a),Math.cos(goal-p.a))),t:plan.duration}}
-function fail(p){p.deaths++;p.lives--;if(!p.bot)sound('Death1');if(!p.bot&&p.lives<=0){finish(false,'The laboratory caught you.',false);return}let w=G.world.wheels[p.maxWheel];p.wheel=p.maxWheel;p.lastWheel=p.maxWheel;attachRacer(p,w,false,-Math.PI/2);p.cool=.5;p.air=0;p.vx=p.vy=0;p.guided=false;p.done=false;p.jumpStacks=0;p.usedDouble=false;p.invUntil=G.elapsed+.9;p.rocketUntil=0;message('Back to your last wheel')}
+function fail(p){p.deaths++;p.lives--;if(!p.bot)sound('Death1');if(!p.bot&&p.lives<=0){finish(false,'The laboratory caught you.',false);return}let w=G.world.wheels[p.maxWheel];if(!p.bot)G.camera=cameraAt(w.x);p.wheel=p.maxWheel;p.lastWheel=p.maxWheel;attachRacer(p,w,false,-Math.PI/2);p.cool=.5;p.air=0;p.vx=p.vy=0;p.guided=false;p.done=false;p.jumpStacks=0;p.usedDouble=false;p.invUntil=G.elapsed+.9;p.rocketUntil=0;message('Back to your last wheel')}
 function particles(x,y,color,count=12){for(let i=0;i<count;i++)G.particles.push({x,y,vx:(rnd()-.5)*220,vy:(rnd()-.7)*230,life:.7,color})}
 function pickupSound(type){
  const color=type===6||type==='blue'?'blue':type===5||type==='red'?'red':'gold';
