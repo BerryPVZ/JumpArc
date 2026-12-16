@@ -19,9 +19,60 @@ const byCode=new Map(), byID=new Map(), games=window.catalog;
 const order='c1 c2 J56 J58 u25 J22 ad3 J32 u26 g2 g3 J8 J7 J0 J3 J5 J2 J26 J19 J18 J21 J28 J23 J24 ad1 J38 J36 J35 J33 ad2 ac1 ab1 ab2 fg1 fg2 fg3 fg3 fg3 fg3 aa1 aa2 aa3 aa4 aa5 aa6 aa7 aa8 aa9 aa10 aa11 o1 o2 m1 l1 l2 l3 g1 g2 g3 a1 f1 f2 f3 f4 f5 d1 d2 d3 d4 d5 d6 b1 b2 p1 p2 p3 p4 q1 q2 q3 q4 q5 q6 k1 k2 j1 j2 j3 j4 h1 h9 h2 h10 h3 h11 h4 h12 h5 h13 h6 h14 h8 h7 t12 t1 t38 t3 t13 t7 t40 t8 t2 t37 t10 t4 t14 t5 t15 t6 t16 t9 t17 t11 t39 t41 t42 r1 r8 r3 r9 r4 r10 r2 r11 r5 r12 r6 r7 r13 r14 r15 r16 r17 r18 r19 r20 r21 r22 r23 r24 r25 r26 r27 r28 r29 r30 r31 r32 r33 r34 r35 z1 z2 z3 c3 y1 x1 x2 x3 w1 w2 w3 w4 w5 w6 v6 v4 v1 v3 v5 v7 v2 v8 v9 u22 u20 u14 u17 u24 u23 u2 u1 u4 u12 u3 u13 u5 n16 n21 n27 s1 n25 n32 s5 n7 c7 n11 n2 n20 c15 n12 s8 c8 n23 n5 s7 n29 c17 s10'.split(' ');
 const vertical='s23 s31 s32 s44 s47 n10 n11 n12 n13 n14 n15'.split(' ');
 const tagFor=g=>g.kind==='Fictional concept'?'Fictional concepts':g.kind==='Fan game'?'2026 fangames':g.code.startsWith('J')||g.code==='ad3'||g.recovered?'New finds':g.code.startsWith('ad')?'Supplement 27':g.code.startsWith('aa')?'Previous finds':({c:'Original catalog',s:'First supplement',n:'Second supplement',u:'Third supplement',v:'Fourth supplement',w:'Fifth supplement',x:'Sixth supplement',y:'Seventh supplement',z:'Eighth supplement',r:'Ninth supplement',t:'Tenth supplement',h:'Eleventh supplement',j:'Twelfth supplement',k:'Thirteenth supplement',q:'Fourteenth supplement',p:'Fifteenth supplement',b:'Sixteenth supplement',d:'Seventeenth supplement',f:'Eighteenth supplement',a:'Nineteenth supplement',g:'Twentieth supplement',l:'Twenty-first supplement',m:'Twenty-second supplement',o:'Twenty-third supplement',aa:'New finds'}[g.code[0]]);
-const groups=[['','All games'],['ad','New finds'],['pc','PC'],['android','Android'],['ios','iOS'],['recovered','Recovered galleries'],['prior','Supplement 27'],['ac','Supplement 26'],['ab','Supplement 25'],['fictional','Fictional concepts'],['fangames','2026 fangames'],['aa','Supplement 24'],['o','Supplement 23'],['m','Supplement 22'],['l','Supplement 21'],['g','Supplement 20'],['a','Supplement 19'],['f','Supplement 18'],['d','Supplement 17'],['b','Supplement 16'],['p','Supplement 15'],['q','Supplement 14'],['k','Supplement 13'],['j','Supplement 12'],['h','Supplement 11'],['t','Supplement 10'],['family','Chawakorn'],['r','Supplement 9'],['z','Supplement 8'],['y','Supplement 7'],['x','Supplement 6'],['w','Supplement 5'],['v','Supplement 4'],['u','Supplement 3'],['c','Original catalog'],['s','Supplement 1'],['n','Supplement 2']];
+const groups=[['','All games'],['downloadable','Downloadable'],['ad','New finds'],['pc','PC'],['android','Android'],['ios','iOS'],['recovered','Recovered galleries'],['prior','Supplement 27'],['ac','Supplement 26'],['ab','Supplement 25'],['fictional','Fictional concepts'],['fangames','2026 fangames'],['aa','Supplement 24'],['o','Supplement 23'],['m','Supplement 22'],['l','Supplement 21'],['g','Supplement 20'],['a','Supplement 19'],['f','Supplement 18'],['d','Supplement 17'],['b','Supplement 16'],['p','Supplement 15'],['q','Supplement 14'],['k','Supplement 13'],['j','Supplement 12'],['h','Supplement 11'],['t','Supplement 10'],['family','Chawakorn'],['r','Supplement 9'],['z','Supplement 8'],['y','Supplement 7'],['x','Supplement 6'],['w','Supplement 5'],['v','Supplement 4'],['u','Supplement 3'],['c','Original catalog'],['s','Supplement 1'],['n','Supplement 2']];
 const dateText=x=>x?.length===7?new Date(x+'-01T12:00:00Z').toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'}):x&&x.length===4?x:x?new Date(x+'T12:00:00Z').toLocaleDateString('en-US',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'Date unknown';
 const records=games.flatMap(g=>g.ed);
+const archiveID = 'kingdom.prince.the.castle.realms.hero.adventure.story.pro_202608';
+const archiveFiles = new Map([
+  ['644469250', ['kingdom.Prince.The.Castle.Realms.Hero.Adventure.Story.Pro.ipa',48586313]],
+  ['com.apprisetec9.minionjump', ['MinionJump.ipa',41154590]],
+  ['c3', ['superking_LUqrfkII.apk',4833184]],
+  ['com.cclab.american.bot.jump', ['Iron Bot Jumpv1.5.apk',8665857]],
+  ['com.gomango.games.hulk.jump', ['Incredible+Titan+Endless+Jump_1.25_APKPure.apk',7152730]],
+  ['com.chawakorn.basejump', ['Base+Jump+Games_1.0_APKPure.apk',8809181]]
+]);
+const ninjaFiles = [
+  ['1.0.2','mr.-ninja-v.-1.0.2/Mr.Ninja%20v.1.0.2.ipa',9095045],
+  ['1.0.1','over800iosgames/Mr.Ninja.v1.0.1.ipa',8668108],
+  ['1.0.0','94iOSApps/iOS%20Apps%20IPAs%2Fusenet%2FMr.Ninja-v1.0.0.ipa',8665260]
+];
+// Keep download information on individual editions so a free and a Pro
+// listing, or Android and iOS versions, never inherit each other's links.
+const downloads = new Map();
+const archiveURL = 'https://archive.org/download/';
+const sizeText = bytes => (bytes/1048576).toFixed(1)+' MiB';
+function collectDownloads(g,e) {
+ const links=[];
+ const file=archiveFiles.get(e.id||e.bundle||g.code);
+ if(file){
+  const [name,bytes]=file;
+  links.push({label:name.endsWith('.ipa')?'IPA':'APK',url:archiveURL+archiveID+'/'+encodeURIComponent(name),bytes,source:'Internet Archive'});
+ }
+ if(e.id==='423513095'){
+  links.push({label:'Legacy Store',url:'https://legacystore.app/app/5156',source:'Legacy Store'});
+  for(const [v,path,bytes] of ninjaFiles)links.push({label:'IPA '+v,url:archiveURL+path,bytes,source:'Internet Archive'});
+ }
+ if(e.url && /^https:\/\/(?:www\.)?apkpure\.(?:com|net)\//i.test(e.url)){
+  links.push({label:'APKPure',url:e.url,source:'APKPure'});
+ }
+ if(links.length)downloads.set(e,links);
+}
+function matchesYear(e){return !years.value||(e.date.slice(0,4)||'na')===years.value}
+function downloadSection(g){
+ const editions=g.ed.filter(e=>downloads.has(e)&& (scope!=='downloadable'||matchesYear(e)));
+ if(!editions.length)return '';
+ const items=editions.map(e=>{
+  const links=downloads.get(e).map(d=>{
+   const text=d.bytes?d.label+' · '+sizeText(d.bytes):d.label;
+   return '<a class="downloadLink" href="'+safe(d.url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+safe(e.name+' · '+text+' · '+d.source)+'">'+(d.bytes?ico('download'):'')+safe(text)+'</a>';
+  }).join('');
+  return '<div class="downloadRow">'+(g.ed.length>1?'<strong>'+safe(e.name)+'</strong>':'')+'<div class="downloadLinks">'+links+'</div></div>';
+ }).join('');
+ const sources=editions.some(e=>archiveFiles.has(e.id||e.bundle||g.code))
+   ? link('https://archive.org/details/'+archiveID,'Internet Archive') :
+     editions.some(e=>e.id==='423513095')?'Internet Archive · iOS 4.1+':'';
+ return '<section class="downloadPanel" aria-label="Downloads"><div class="downloadTitle"><b>Downloads</b>'+sources+'</div>'+items+'</section>';
+}
 const numIDs=records.filter(x=>x.id).length;
 const yearList=[...new Set(records.map(x=>x.date.slice(0,4)).filter(Boolean))].sort();
 const srcURL=e=>e.url||'https://mixrank.com/appstore/apps/'+e.id;
@@ -29,12 +80,14 @@ const groupName=g=>(g.platform|| (g.code==='c3'?'Android':'iOS'));
 const editionPlatform=(g,e)=>e.platform||(e.id?'iOS':e.source?'Android':groupName(g));
 const isNew=g=>g.recovered||g.ed.some(e=>e.new)&&g.kind!=='Fan game'&&g.kind!=='Fictional concept';
 const updated=g=>!isNew(g)&&g.ed.some(e=>e.new);
-const inScope=(g,type)=>type==='ad'?isNew(g):type==='prior'?['ad1','ad2','ad3','l1'].includes(g.code):type==='recovered'?!!g.recovered:type==='pc'?groupName(g).includes('PC'):type==='fictional'?g.kind==='Fictional concept':type==='fangames'?g.kind==='Fan game':type==='family'?g.ed.some(e=>e.bundle.startsWith('com.chawakorn.')):type==='ios'?groupName(g).includes('iOS'):type==='android'?groupName(g).includes('Android'):type==='e'?updated(g):g.code.startsWith(type);
+const inScope=(g,type)=>type==='downloadable'?g.ed.some(e=>downloads.has(e)&&matchesYear(e)):type==='ad'?isNew(g):type==='prior'?['ad1','ad2','ad3','l1'].includes(g.code):type==='recovered'?!!g.recovered:type==='pc'?groupName(g).includes('PC'):type==='fictional'?g.kind==='Fictional concept':type==='fangames'?g.kind==='Fan game':type==='family'?g.ed.some(e=>e.bundle.startsWith('com.chawakorn.')):type==='ios'?groupName(g).includes('iOS'):type==='android'?groupName(g).includes('Android'):type==='e'?updated(g):g.code.startsWith(type);
 for (const [index,g] of games.entries()){
  byCode.set(g.code,g);
+ for(const e of g.ed)collectDownloads(g,e);
+ g.downloadable=g.ed.some(e=>downloads.has(e));
  for(const e of g.ed)if(e.id)byID.set(e.id,g);
  g.index=order.includes(g.code)?order.indexOf(g.code):index+100;
- g.search=norm([g.name,...g.ed.flatMap(e=>[e.name,e.by,e.id,e.bundle,e.date,e.details,e.source]),g.note,groupName(g),g.kind].join(' '));
+ g.search=norm([g.name,...g.ed.flatMap(e=>[e.name,e.by,e.id,e.bundle,e.date,e.details,e.source,...(downloads.get(e)||[]).flatMap(d=>[d.source,d.label])]),g.note,groupName(g),g.kind].join(' '));
  g.date=g.ed.map(e=>e.date).filter(Boolean).sort()[0]||'';
 }
 $('#num').textContent=games.length;
@@ -46,11 +99,11 @@ let saved=new Set(),savedOnly=false,scope='',list=false,visible=[],lastFocus,toa
 try{saved=new Set(JSON.parse(localStorage.jumpBookmarks||'[]').filter(x=>byCode.has(x)));list=localStorage.jumpView==='icons'?'icons':localStorage.jumpView==='list'}catch{}
 if(new URLSearchParams(location.search).get('view')==='icons')list='icons';
 const initialScope=new URLSearchParams(location.search).get('collection');
-scope=({new:'ad',pc:'pc',recovered:'recovered',prior:'prior',lastreal:'ac',olderfinds:'ab',fictional:'fictional',fangames:'fangames',previousbatch:'aa',twentythird:'o',twentysecond:'m',twentyfirst:'l',twentieth:'g',nineteenth:'a',eighteenth:'f',seventeenth:'d',sixteenth:'b',fifteenth:'p',fourteenth:'q',thirteenth:'k',twelfth:'j',eleventh:'h',tenth:'t',family:'family',ninth:'r',ios:'ios',eighth:'z',android:'android',seventh:'y',sixth:'x',fifth:'w',fourth:'v',editions:'u',third:'u',previous:'n',original:'c',supplement:'s'})[initialScope]||'';
+scope=({downloadable:'downloadable',new:'ad',pc:'pc',recovered:'recovered',prior:'prior',lastreal:'ac',olderfinds:'ab',fictional:'fictional',fangames:'fangames',previousbatch:'aa',twentythird:'o',twentysecond:'m',twentyfirst:'l',twentieth:'g',nineteenth:'a',eighteenth:'f',seventeenth:'d',sixteenth:'b',fifteenth:'p',fourteenth:'q',thirteenth:'k',twelfth:'j',eleventh:'h',tenth:'t',family:'family',ninth:'r',ios:'ios',eighth:'z',android:'android',seventh:'y',sixth:'x',fifth:'w',fourth:'v',editions:'u',third:'u',previous:'n',original:'c',supplement:'s'})[initialScope]||'';
 function changeCollection(v){
  scope=v;
  const u=new URL(location.href);
- if(v)u.searchParams.set('collection',({ad:'new',pc:'pc',recovered:'recovered',prior:'prior',ac:'lastreal',ab:'olderfinds',fictional:'fictional',fangames:'fangames',aa:'previousbatch',o:'twentythird',m:'twentysecond',l:'twentyfirst',g:'twentieth',a:'nineteenth',f:'eighteenth',d:'seventeenth',b:'sixteenth',p:'fifteenth',q:'fourteenth',k:'thirteenth',j:'twelfth',h:'eleventh',t:'tenth',family:'family',r:'ninth',ios:'ios',z:'eighth',android:'android',y:'seventh',x:'sixth',w:'fifth',v:'fourth',u:'third',e:'editions',n:'previous',c:'original',s:'supplement'})[v]);
+ if(v)u.searchParams.set('collection',({downloadable:'downloadable',ad:'new',pc:'pc',recovered:'recovered',prior:'prior',ac:'lastreal',ab:'olderfinds',fictional:'fictional',fangames:'fangames',aa:'previousbatch',o:'twentythird',m:'twentysecond',l:'twentyfirst',g:'twentieth',a:'nineteenth',f:'eighteenth',d:'seventeenth',b:'sixteenth',p:'fifteenth',q:'fourteenth',k:'thirteenth',j:'twelfth',h:'eleventh',t:'tenth',family:'family',r:'ninth',ios:'ios',z:'eighth',android:'android',y:'seventh',x:'sixth',w:'fifth',v:'fourth',u:'third',e:'editions',n:'previous',c:'original',s:'supplement'})[v]);
  else u.searchParams.delete('collection');
  history.replaceState(null,'',u);
 }
@@ -75,9 +128,10 @@ function card(g,i){
  if(list==='icons')return homeCard(g,i);
  const e=g.ed[0], yr=g.code==='c2'?'Unreleased':g.code==='c3'?'Android':g.date.slice(0,4)||'Undated';
  const label=g.kind==='Possible'?(isNew(g)?'New lead':'Possible'):isNew(g)?'New':updated(g)?'New edition':g.code==='c3'?'Android':'';
+ const badge=g.downloadable?'<span class="hasDownload" title="Downloadable" aria-label="Downloadable">'+ico('download')+'</span>':'';
  const thumb=g.pics.length?'<img class="'+(vertical.includes(g.code)?'tall':'')+'" src="images/'+g.pics[0][0]+'.webp" alt="" loading="'+(i<10?'eager':'lazy')+'">':'<div class="listingCard">'+ico('list')+'Listing only</div>';
  const by=e.by==='Go Free Games - Best Top Fun Apps'?'Go Free Games':e.by;
- return '<article class="game"><div class="picture">'+thumb+''+(label?'<span class="flag '+(g.kind==='Possible'?'maybe':'')+'">'+label+'</span>':'')+'</div><div class="caption"><h3><a data-open="'+g.code+'" href="#'+g.code+'" title="'+safe(g.name)+'">'+safe(g.name)+'</a></h3><div class="details"><span title="'+safe(e.by)+'">'+safe(by)+'</span><span>'+yr+'</span></div></div><div class="extra">'+tag(g)+'<span>'+(g.kind==='Fan game'||g.kind==='Fictional concept'?safe(g.platform):g.platform?.includes('PC')||g.platform==='iOS + Android'?safe(g.platform):e.id?g.ed.length+' listing'+(g.ed.length===1?'':'s'):g.platform?(g.ed.length>1?g.ed.length+' packages':'Android'):e.url?'TouchArcade':'Catalog only')+'</span></div>'+book(g)+'</article>';
+ return '<article class="game"><div class="picture">'+thumb+badge+(label?'<span class="flag '+(g.kind==='Possible'?'maybe':'')+'">'+label+'</span>':'')+'</div><div class="caption"><h3><a data-open="'+g.code+'" href="#'+g.code+'" title="'+safe(g.name)+'">'+safe(g.name)+'</a></h3><div class="details"><span title="'+safe(e.by)+'">'+safe(by)+'</span><span>'+yr+'</span></div></div><div class="extra">'+tag(g)+'<span>'+(g.kind==='Fan game'||g.kind==='Fictional concept'?safe(g.platform):g.platform?.includes('PC')||g.platform==='iOS + Android'?safe(g.platform):e.id?g.ed.length+' listing'+(g.ed.length===1?'':'s'):g.platform?(g.ed.length>1?g.ed.length+' packages':'Android'):e.url?'TouchArcade':'Catalog only')+'</span></div>'+book(g)+'</article>';
 }
 function homeCard(g,i){
  const image=g.icon?'<img src="'+safe(g.icon)+'" alt="" loading="'+(i<24?'eager':'lazy')+'">':'<span class="missingIcon" aria-hidden="true">'+safe(g.name.split(/\s+/).slice(0,2).map(w=>w[0]).join(''))+'</span>';
@@ -124,7 +178,7 @@ function setView(v){
 }
 function render(){
  const tokens=q.value.trim().split(/\s+/).map(norm).filter(Boolean);
- const subset=games.filter(g=>(!realOnly.checked||!['Fictional concept','Fan game'].includes(g.kind))&&(!savedOnly||saved.has(g.code))&&(!years.value||g.ed.some(e=>(e.date.slice(0,4)||'na')===years.value))&&(!evidence.value||g.kind===evidence.value)&&tokens.every(s=>g.search.includes(s)));
+ const subset=games.filter(g=>(!realOnly.checked||!['Fictional concept','Fan game'].includes(g.kind))&&(!savedOnly||saved.has(g.code))&&g.ed.some(matchesYear)&&(!evidence.value||g.kind===evidence.value)&&tokens.every(s=>g.search.includes(s)));
  $('#saved').setAttribute('aria-pressed',savedOnly);$('#catalog').setAttribute('aria-pressed',!savedOnly);
  $('#savecount').textContent=saved.size;$('#clear').hidden=!q.value;$('.search kbd').hidden=!!q.value;
  for(const [key] of groups){
@@ -144,7 +198,7 @@ function render(){
  $('#reset').textContent=noSave?'Browse catalog':'Clear filters';
  $('#export').disabled=!visible.length;
 }
-$('#filters').innerHTML=groups.map(([k,t])=>'<button data-filter="'+k+'">'+(k==='aa'?ico('spark'):'')+t+' <span></span></button>').join('');
+$('#filters').innerHTML=groups.map(([k,t])=>'<button data-filter="'+k+'">'+(k==='aa'?ico('spark'):k==='downloadable'?ico('download'):'')+t+' <span></span></button>').join('');
 function reset(v=false){
  q.value=years.value=evidence.value=sort.value='';changeCollection('');savedOnly=v;
  $('#filters').scrollLeft=0;render()
@@ -183,9 +237,9 @@ function show(code){
   const orig=g.code[0]==='c';
   const extra=g.more.map(u=>link(u,u.startsWith('icons/')?'Contributed icon':u.includes('sensortower.com/')?'Sensor Tower · '+u.split('/').pop():new URL(u,location.href).hostname.replace(/^www[.]/,''))).join('');
   const gallery=!g.pics.length?'<p class="source">No verified gameplay screenshot. '+(g.icon?'Only the app icon is available.':'The record below preserves the surviving listing details.')+'</p>':'<div class="gallery"></div><div class="under"><div class="thumbs">'+g.pics.map((p,i)=>'<button data-slide="'+i+'" aria-label="Screenshot '+(i+1)+' of '+g.pics.length+'"><img src="images/'+p[0]+'.webp" alt=""></button>').join('')+'</div><span id="picSource"></span></div><div id="comparison" class="links"></div>';
-  body='<div class="tagrow">'+tag(g)+'<span>'+tagFor(g)+(orig?' · p. '+(Number(g.code.slice(1))+3):'')+' · '+groupName(g)+'</span></div>'+gallery+'<h3>Evidence</h3><p>'+safe(g.note)+'</p>'+(g.recovered&&g.icon?'<p>'+link(g.icon,'View app icon')+'</p>':'')+(g.iconSource&&g.iconSource.startsWith('http')?'<p>'+link(g.iconSource,'Original app icon source')+'</p>':'')+'<h3>'+(g.kind==='Fictional concept'?'Invented game':g.kind==='Fan game'?'2026 fan project':g.platform==='iOS + Android'?'iOS and Android listings':g.platform?safe(g.platform)+' listings ('+g.ed.length+')':g.ed[0].id?'App Store listings ('+g.ed.length+')':'Catalog record')+'</h3>'+g.ed.map(e=>edition(g,e)).join('')+(extra?'<div class="links">'+extra+'</div>':'')+'<div class="source">'+(orig?'Carter Gaming · Illustrated catalog, page '+(Number(g.code.slice(1))+3):'')+'</div>';
+  body='<div class="tagrow">'+tag(g)+'<span>'+tagFor(g)+(orig?' · p. '+(Number(g.code.slice(1))+3):'')+' · '+groupName(g)+'</span></div>'+downloadSection(g)+gallery+'<h3>Evidence</h3><p>'+safe(g.note)+'</p>'+(g.recovered&&g.icon?'<p>'+link(g.icon,'View app icon')+'</p>':'')+(g.iconSource&&g.iconSource.startsWith('http')?'<p>'+link(g.iconSource,'Original app icon source')+'</p>':'')+'<h3>'+(g.kind==='Fictional concept'?'Invented game':g.kind==='Fan game'?'2026 fan project':g.platform==='iOS + Android'?'iOS and Android listings':g.platform?safe(g.platform)+' listings ('+g.ed.length+')':g.ed[0].id?'App Store listings ('+g.ed.length+')':'Catalog record')+'</h3>'+g.ed.map(e=>edition(g,e)).join('')+(extra?'<div class="links">'+extra+'</div>':'')+'<div class="source">'+(orig?'Carter Gaming · Illustrated catalog, page '+(Number(g.code.slice(1))+3):'')+'</div>';
  }else{
-  body='<p>This visual checklist follows the rotating wheels, coin arcs, cannons and royal achievements that connect Kingdom Prince, Minion Jump and their possible reskins.</p><h3>What’s included</h3><p>Carter Gaming’s illustrated catalog has 33 groups. New finds include Dragon Boy and Jumping dragon for Android, plus recovered Apple galleries for White Cows Can Jump! and Crazy Pizza Man FREE. The PC filter includes Flash and desktop games. Recovered galleries shows formerly text-only entries with newly available images. The 2026 fangames section features Carter Gaming’s Zib Planet Hop, Alien Escape and Minion Jump – HTML Extended remake with DLC. The Chawakorn filter shows Android packages beginning with com.chawakorn. The prefix alone does not identify the author. A game on several platforms appears in each relevant filter and counts once in All games.</p><h3>How to read the evidence</h3><p><b>Reference</b> covers three games preserved by the collector. Minion Jump is documented as unreleased. SuperKing has only an Android record. Neither contributes an iOS store ID.</p><p><b>Candidate</b> means the screenshots or listing details suggest a relationship. <b>Comparison</b> identifies games with similar mechanics and no verified link to the family. <b>Shared art</b> marks reused artwork across titles. <b>Possible lead</b> marks games with incomplete or conflicting evidence. <b>Listing only</b> identifies a historical description without a verified ID or image. Similarities alone cannot establish shared source code or unauthorized use.</p><h3>Sources and dates</h3><p>Android dates come from Google Play, Stahuj, APKPure and APKTurbo listings. They may reflect updates or publication dates. Other records link to MixRank, Apple-hosted screenshots, AppStorio and TouchArcade. Some images come from the illustrated catalog, dated December 5, 2026. External pages may change. Each group combines related versions, including free and paid editions. Sorting uses the earliest recorded date. Filtering by year checks every edition.</p><h3>Using the archive</h3><p>Open a game and choose a thumbnail to inspect the evidence. Press / to search. Bookmarks stay in this browser. Platform filters export the selected platform’s records. Other views export every edition in the visible groups. This site catalogs historical records and contains no game downloads. Fictional concepts are invented in 2026 and use AI-generated artwork. The icon layout uses recovered app icons. Initials mark entries whose original icon is unavailable.</p>';
+  body='<p>This visual checklist follows the rotating wheels, coin arcs, cannons and royal achievements that connect Kingdom Prince, Minion Jump and their possible reskins.</p><h3>What’s included</h3><p>Carter Gaming’s illustrated catalog has 33 groups. New finds include Dragon Boy and Jumping dragon for Android, plus recovered Apple galleries for White Cows Can Jump! and Crazy Pizza Man FREE. The PC filter includes Flash and desktop games. Recovered galleries shows formerly text-only entries with newly available images. The 2026 fangames section features Carter Gaming’s Zib Planet Hop, Alien Escape and Minion Jump – HTML Extended remake with DLC. The Chawakorn filter shows Android packages beginning with com.chawakorn. The prefix alone does not identify the author. A game on several platforms appears in each relevant filter and counts once in All games.</p><h3>How to read the evidence</h3><p><b>Reference</b> covers three games preserved by the collector. Minion Jump is documented as unreleased. SuperKing has only an Android record. Neither contributes an iOS store ID.</p><p><b>Candidate</b> means the screenshots or listing details suggest a relationship. <b>Comparison</b> identifies games with similar mechanics and no verified link to the family. <b>Shared art</b> marks reused artwork across titles. <b>Possible lead</b> marks games with incomplete or conflicting evidence. <b>Listing only</b> identifies a historical description without a verified ID or image. Similarities alone cannot establish shared source code or unauthorized use.</p><h3>Sources and dates</h3><p>Android dates come from Google Play, Stahuj, APKPure and APKTurbo listings. They may reflect updates or publication dates. Other records link to MixRank, Apple-hosted screenshots, AppStorio and TouchArcade. Some images come from the illustrated catalog, dated December 5, 2026. External pages may change. Each group combines related versions, including free and paid editions. Sorting uses the earliest recorded date. Filtering by year checks every edition.</p><h3>Using the archive</h3><p>Open a game and choose a thumbnail to inspect the evidence. Press / to search. Bookmarks stay in this browser. Platform filters export the selected platform’s records. The Downloadable filter shows editions with Internet Archive files, Legacy Store records or APKPure links. Open a title to choose a file or go to the external listing. APKPure availability may vary. The Downloadable CSV includes only matching editions and their links. Fictional concepts are invented in 2026 and use AI-generated artwork. The icon layout uses recovered app icons. Initials mark entries whose original icon is unavailable.</p>';
  }
  $('#content').innerHTML=header+'<div class="inside">'+body+'</div>';
  if(g?.pics.length)slide(g,0);
@@ -221,11 +275,11 @@ document.addEventListener('keydown',e=>{
 });
 $('#info').onclick=$('#method').onclick=()=>go('about');
 $('#export').onclick=()=>{
- const a=[['Group','Collection','Evidence','Platform','Title','Seller','Listing date','App Store ID','Bundle ID or Android package','New ID','Listing','Evidence notes','Images and comparisons','Additional sources','Date type','Listing details']];
- for(const g of visible)for(const e of g.ed.filter(x=>['ios','android','pc'].includes(scope)?editionPlatform(g,x).toLowerCase()===scope:scope!=='e'||x.new))a.push([g.name,tagFor(g),g.kind,editionPlatform(g,e),e.name,e.by,e.date,e.id,e.bundle,e.new&&e.id?'Yes':'',e.id||e.url?srcURL(e):'',g.note,g.pics.map(p=>p[1].startsWith('images/')?new URL(p[1],location.href).href:p[1].startsWith('p')?'Catalog page '+p[1].slice(1):p[1]).join(' | '),g.more.map(u=>u.startsWith('icons/')?new URL(u,location.href).href:u).join(' | '),e.dateLabel||'',e.details||'']);
+ const a=[['Group','Collection','Evidence','Platform','Title','Seller','Listing date','App Store ID','Bundle ID or Android package','New ID','Listing','Evidence notes','Images and comparisons','Additional sources','Date type','Listing details','Download sources','Download links']];
+ for(const g of visible)for(const e of g.ed.filter(x=>scope==='downloadable'?downloads.has(x)&&matchesYear(x):['ios','android','pc'].includes(scope)?editionPlatform(g,x).toLowerCase()===scope:scope!=='e'||x.new))a.push([g.name,tagFor(g),g.kind,editionPlatform(g,e),e.name,e.by,e.date,e.id,e.bundle,e.new&&e.id?'Yes':'',e.id||e.url?srcURL(e):'',g.note,g.pics.map(p=>p[1].startsWith('images/')?new URL(p[1],location.href).href:p[1].startsWith('p')?'Catalog page '+p[1].slice(1):p[1]).join(' | '),g.more.map(u=>u.startsWith('icons/')?new URL(u,location.href).href:u).join(' | '),e.dateLabel||'',e.details||'',[...new Set((downloads.get(e)||[]).map(d=>d.source))].join(' | '),(downloads.get(e)||[]).map(d=>d.url).join(' | ')]);
  const csv=a.map(row=>row.map(x=>'"'+(/^[=+@-]/.test(x)?"'":'')+x.replace(/"/g,'""')+'"').join(',')).join('\r\n');
  const file=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
- const l=document.createElement('a');l.href=file;l.download='Jump-Archive-'+(scope==='family'?'Chawakorn':scope==='ios'?'ios':scope==='android'?'android':scope==='pc'?'pc':scope==='ad'?'new-finds':scope==='e'?'new-editions':savedOnly?'saved':'catalog')+'.csv';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(file),20000);
+ const l=document.createElement('a');l.href=file;l.download='Jump-Archive-'+(scope==='downloadable'?'downloadable':scope==='family'?'Chawakorn':scope==='ios'?'ios':scope==='android'?'android':scope==='pc'?'pc':scope==='ad'?'new-finds':scope==='e'?'new-editions':savedOnly?'saved':'catalog')+'.csv';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(file),20000);
  announce('Exported '+(a.length-1)+' records')
 };
 setView(list);render();show(location.hash.slice(1));
