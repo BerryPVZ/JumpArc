@@ -33,7 +33,7 @@ function trackFlight(dt){
  // A rider moves around the rim even when the camera should stay fixed.
  if(p.wheel>=0||G.over)return;
  // Ease into the landing position before contact, including long rocket flights.
- const remaining=p.guided&&!p.missedLaunch?p.duration-p.air:Infinity;
+ const remaining=p.guided&&!p.missedLaunch?p.duration+(p.liftTime||0)-p.air:Infinity;
  const follow=Math.min(1,dt*Math.max(5,2/Math.max(dt,remaining)));
  G.camera+=(cameraAt(p.x)-G.camera)*follow;
 }
@@ -41,12 +41,18 @@ function step(dt){if(!G||G.paused||G.over)return;G.elapsed+=dt;
  if(G.timerStop>G.elapsed)G.extra+=dt;
  if(G.rules.limit&&remaining()<=0){finish(false,'Time ran out.');return}
  G.rate=zoneSpeed();dt*=G.rate;
+ // Fast zones must not stretch a collision step beyond 1/120 second.
+ const slices=Math.max(1,Math.ceil(dt*120));
+ for(let i=0;i<slices&&!G.over;i++)advanceMotion(dt/slices);
+ updateHUD()
+}
+function advanceMotion(dt){
  for(let w of G.world.wheels){
   const a=w.testArt,k=a?.kind,period=a?.delayTime||1.5;
   const f=k==='reverse'?(Math.floor(G.elapsed/period)%2?-1:1):k==='pulse'?1+.85*Math.sin(G.elapsed*Math.PI*2/period):1;
-  if(!(G.freeze>G.elapsed))w.rot+=w.omega*dt*f
+  w.previousRot=w.rot;if(!(G.freeze>G.elapsed))w.rot+=w.omega*dt*f
  }
- stepRacer(G.player,dt);if(!G.over)stepObjects(dt);trackFlight(dt);for(let p of G.particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=250*dt;p.life-=dt}G.particles=G.particles.filter(p=>p.life>0);updateHUD()}
+ stepRacer(G.player,dt);if(!G.over)stepObjects(dt);trackFlight(dt);for(let p of G.particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=250*dt;p.life-=dt}G.particles=G.particles.filter(p=>p.life>0)}
 function frame(t){let dt=Math.min((t-last)/1000,.1);last=t;acc+=dt;while(acc>=1/120){step(1/120);acc-=1/120}draw();requestAnimationFrame(frame)}
 function testImage(src){return new Promise(resolve=>{if(!src)return resolve(null);let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=src})}
 const standalone=document.getElementById('jump-archive-project');
@@ -112,15 +118,18 @@ function paintPlatform(c,im,art,width,h){
  }
  c.restore()
 }
-function rimRadius(w,a=-Math.PI/2,phase=w.rot||0){const im=w.type!==8&&(w.testArt?.im||testConfig?.wheels?.[0]?.im);const rx=w.r,ry=w.testArt?.thickness?w.testArt.thickness/(2*baseZoom()):im?rx*im.height/im.width:rx;return edgeDistance(w.testArt?.shape,rx,ry,a-phase)}
+function verticalRadius(w){const im=w.type!==8&&(w.testArt?.im||testConfig?.wheels?.[0]?.im);const rx=w.r,ry=w.testArt?.thickness?w.testArt.thickness/(2*baseZoom()):im?rx*im.height/im.width:rx;return ry}
+function rimRadius(w,a=-Math.PI/2,phase=w.rot||0){return edgeDistance(w.testArt?.shape,w.r,verticalRadius(w),a-phase)}
 function rideRadius(p,w,party=false,a=-Math.PI/2,phase=w.rot||0){return Math.max(1,rimRadius(w,a,phase)+(testConfig?.hero?.image?(testConfig.hero.offset||0)/baseZoom():28*OBJECT_SCALE))}
-function topContact(w,phase=w.rot||0){return {x:w.x,y:w.y-rideRadius(null,w,false,-Math.PI/2,phase)}}
+function topContact(w,phase=w.rot||0){if(w.type===8)return {x:w.x,y:w.y};return {x:w.x,y:w.y-rideRadius(null,w,false,-Math.PI/2,phase)}}
 
 function pinRacer(p,w,party=false){if(!party&&w.type===8){p.a=cannonAngle(w);p.x=w.x;p.y=w.y;return}if(p.attachAngle===undefined)p.attachAngle=-Math.PI/2-platformPhase(w,party);p.a=p.attachAngle+platformPhase(w,party);let r=rideRadius(p,w,party,p.a);p.x=w.x+Math.cos(p.a)*r;p.y=w.y+Math.sin(p.a)*r}
 function attachRacer(p,w,party=false,angle=null){let radial=angle===null?Math.atan2(p.y-w.y,p.x-w.x):angle;p.attachAngle=radial-platformPhase(w,party);p.fallScreamed=false;pinRacer(p,w,party)}
 function racer(bot=false){let w=G.world.wheels[0];return {x:w.x,y:w.y-w.r-28*OBJECT_SCALE,vx:0,vy:0,wheel:0,lastWheel:0,maxWheel:0,a:-Math.PI/2,attachAngle:-Math.PI/2,fallScreamed:false,air:0,cool:0,coins:0,deaths:0,lives:1,...jumpState(),bot,wait:0,done:false,trail:[]}}
 function runScore(){let p=G.player;return (G.bonus+p.maxWheel*100+p.coins*10+(p.parries||0)*25)*(G.rules.points||1)}
-function sceneView(){let z=gameZoom(),w=G.world.wheels[Math.max(0,G.player.wheel>=0?G.player.wheel:G.player.lastWheel)]||G.world.wheels[0];return {z,y:H*.68-w.y*z}}
+function sceneView(){let z=gameZoom(),w=G.world.wheels[Math.max(0,G.player.wheel>=0?G.player.wheel:G.player.lastWheel)]||G.world.wheels[0];const p=G.player,target=G.world.wheels[p.target];
+ const blend=p.wheel<0&&p.guided&&!p.liftTime&&target?smoothUnit(p.air/p.duration):0;
+ return {z,y:H*.68-(w.y+((target?.y??w.y)-w.y)*blend)*z}}
 function launch(p,angle=null,power=625){if(!G||p.done||G.over||G.paused)return;if(p.wheel<0){stackJump(p);return}let ws=G.world.wheels,index=p.wheel+1;if(index>=ws.length)return;let w=ws[p.wheel],target=ws[index];pinRacer(p,w);if(w.type===8){firePlatformCannon(p,w,target,index);return}beginHop(p,target,index)}
 function bestShot(p){if(p.wheel<0)return null;let target=G.world.wheels[p.wheel+1];if(!target)return null;let plan=hopPlan(p,target),angle=Math.atan2(plan.vy,plan.vx),goal=Math.atan2(target.y-rideRadius(p,target)-p.y,target.x-p.x);return {angle:goal,power:Math.hypot(plan.vx,plan.vy),err:Math.abs(Math.atan2(Math.sin(goal-p.a),Math.cos(goal-p.a))),t:plan.duration}}
 function fail(p){p.deaths++;p.wait=0;for(const o of G.world.objects||[])if(pads[o.type])o.jump=null;if(!G.rules.practice)p.lives--;if(!p.bot)sound('Death1');if(!p.bot&&p.lives<=0){finish(false,'The laboratory caught you.',false);return}let w=G.world.wheels[p.maxWheel];if(!p.bot)G.camera=cameraAt(w.x);p.wheel=p.maxWheel;p.lastWheel=p.maxWheel;attachRacer(p,w,false,-Math.PI/2);p.cool=.5;p.air=0;p.vx=p.vy=0;p.guided=false;p.done=false;p.jumpStacks=0;p.usedDouble=false;p.invUntil=G.elapsed+.9;p.rocketUntil=0;message('Back to your last wheel')}
@@ -129,14 +138,14 @@ function pickupSound(type){
  const color=type===6||type==='blue'?'blue':type===5||type==='red'?'red':'gold';
  sound(testConfig.audio[color]?color:'Coin1',testConfig.coinVolume??.42);
 }
-function stepRacer(p,dt){if(p.done)return;p.cool=Math.max(0,p.cool-dt);p.wait+=dt;let ws=G.world.wheels;if(p.wheel>=0){let w=ws[p.wheel];pinRacer(p,w);if(p.wheel!==ws.length-1)platformStep(p,w);if(G.over)return;if(p.wheel===ws.length-1){p.done=true;let ok=p.coins>=(G.rules.goal||0);finish(ok,ok?'Level complete!':'Collectible goal missed · '+p.coins+' / '+G.rules.goal);return}}else{if(p.guided)stepHop(p,dt);else{let previousY=p.y;p.air+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt+.5*HOP_GRAVITY*dt*dt;p.vy+=HOP_GRAVITY*dt;let w=ws[p.target];if(w&&p.cool<=0&&p.vy>0&&previousY<=topContact(w).y&&p.y>=topContact(w).y&&Math.abs(p.x-w.x)<=Math.max(8,w.r*.3)){landHop(p,w)}}if(p.wheel<0){if(p.y>PLAY_BOTTOM+12&&p.vy>0&&!p.fallScreamed){p.fallScreamed=true;if(!p.bot)sound('FallScream',.3)}if(p.y>PLAY_BOTTOM+100||p.y< -600||p.x<ws[Math.max(0,p.maxWheel-1)].x-500||p.air>4.7)fail(p)}}for(let coin of G.world.coins){let idx=p.bot?1:0;if(!coin.taken[idx]&&distance(p,coin)<(G.magnet>G.elapsed?165:37)*(G.rules.reach||100)/100){coin.taken[idx]=true;p.coins+=(coin.type===6?3:coin.type===7?0:1)*(G.double>G.elapsed?2:1);if(coin.type===7){activateRocket(p);continue}if(!p.bot){pickupSound(coin.type);particles(coin.x,coin.y,'#ffe56c',6)}}}if(!p.bot){p.trail.push({x:p.x,y:p.y});if(p.trail.length>16)p.trail.shift()}}
+function stepRacer(p,dt){if(p.done)return;p.cool=Math.max(0,p.cool-dt);p.wait+=dt;let ws=G.world.wheels;if(p.wheel>=0){let w=ws[p.wheel];pinRacer(p,w);if(p.wheel!==ws.length-1)platformStep(p,w);if(G.over)return;if(p.wheel===ws.length-1){p.done=true;let ok=p.coins>=(G.rules.goal||0);finish(ok,ok?'Level complete!':'Collectible goal missed · '+p.coins+' / '+G.rules.goal);return}}else{stepHop(p,dt);if(p.wheel<0){if(p.y>PLAY_BOTTOM+12&&p.vy>0&&!p.fallScreamed){p.fallScreamed=true;if(!p.bot)sound('FallScream',.3)}if(!p.guided&&(p.y>PLAY_BOTTOM+100||p.y< -600||p.x<ws[Math.max(0,p.maxWheel-1)].x-500||p.air>4.7))fail(p)}}for(let coin of G.world.coins){let idx=p.bot?1:0;if(!coin.taken[idx]&&distance(p,coin)<(G.magnet>G.elapsed?165:37)*(G.rules.reach||100)/100){coin.taken[idx]=true;p.coins+=(coin.type===6?3:coin.type===7?0:1)*(G.double>G.elapsed?2:1);if(coin.type===7){activateRocket(p);continue}if(!p.bot){pickupSound(coin.type);particles(coin.x,coin.y,'#ffe56c',6)}}}if(!p.bot){p.trail.push({x:p.x,y:p.y});if(p.trail.length>16)p.trail.shift()}}
 function drawExtra(key,fallback,x,y,size){let im=testConfig?.extraImages?.[key];if(!im){pic(fallback,x,y,size,size);return}let scale=size/Math.max(im.width,im.height);ctx.drawImage(im,x-im.width*scale/2,y-im.height*scale/2,im.width*scale,im.height*scale)}
 const spriteBounds=new WeakMap();
 function pic(n,x,y,w,h,angle=0,filter='none'){let im=themedImage(n);if(!im)return;ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.filter=filter;if(n.includes('_wheel_')){let b=spriteBounds.get(im);if(!b){try{let cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;let cx=cv.getContext('2d');cx.drawImage(im,0,0);let d=cx.getImageData(0,0,im.width,im.height).data,x0=im.width,y0=im.height,x1=0,y1=0;for(let y=0;y<im.height;y++)for(let x=0;x<im.width;x++)if(d[(y*im.width+x)*4+3]>20){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}b={x:x0,y:y0,w:x1-x0+1,h:y1-y0+1}}catch{b={x:0,y:0,w:im.width,h:im.height}}spriteBounds.set(im,b)}ctx.drawImage(im,b.x,b.y,b.w,b.h,-w/2,-h/2,w,h)}else ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore()}
 
 function text(t,x,y,size=22,col='#fff',align='center'){ctx.fillStyle=col;ctx.font=`${size}px ${'gro'},system-ui`;ctx.textAlign=align;ctx.fillText(t,x,y)}
 function drawBackground(){ctx.fillStyle=testConfig.bgColor||'#97c9e8';ctx.fillRect(0,0,W,H);let im=testConfig.bgIm;if(im){let z=testConfig.bgFit==='Contain'?Math.min(W/im.width,H/im.height):Math.max(W/im.width,H/im.height),w=testConfig.bgFit==='Stretch'?W:im.width*z,h=testConfig.bgFit==='Stretch'?H:im.height*z;ctx.drawImage(im,(W-w)/2,(H-h)/2,w,h)}}
-function playerAngle(p){if(p.wheel>=0)return p.a;if(p.guided&&!p.missedLaunch){const from=p.launchAngle??-Math.PI/2,to=-Math.PI/2,delta=Math.atan2(Math.sin(to-from),Math.cos(to-from)),u=Math.min(1,p.air/Math.max(.01,p.duration)*1.6);return from+delta*u}return Math.atan2(p.vy,p.vx)}
+function playerAngle(p){if(p.wheel>=0)return p.a;if(p.guided&&p.liftTime)return p.launchAngle+p.sweep*smoothUnit(p.air/p.liftTime);if(p.guided&&!p.missedLaunch){const from=p.launchAngle??-Math.PI/2,to=-Math.PI/2,delta=Math.atan2(Math.sin(to-from),Math.cos(to-from)),u=Math.min(1,p.air/Math.max(.01,p.duration)*1.6);return from+delta*u}return Math.atan2(p.vy,p.vx)}
 function drawPlayer(p,mini=false){
  const h=testConfig?.hero;
  if(h&&!mini){
@@ -168,26 +177,117 @@ function drawLiveHUD(){const h=testConfig.hud;if(h?.visible===false)return;const
 const HOP_GRAVITY=440,MAX_JUMP_STACKS=3,PARRY_WINDOW=.18;
 function jumpState(){return {jumpStacks:0,bank:0,parries:0,parryUntil:0,parryCooldown:0,parryFlash:0,parryAwarded:false,lastStackAt:-10,stackBoosts:[],guided:false,target:-1,jumps:0}}
 function hopDuration(dx,speed=1){return (testConfig?.rules?.flightScale||100)/100*Math.max(.32/speed,Math.min(.76,Math.abs(dx)/(520*speed)))}
-function singleCoinTrail(wheels,source=[]){let coins=source.filter(c=>c.type===7).map(c=>({...c,taken:[false,false]}));for(let i=0;i<wheels.length-1;i++){let a=wheels[i],b=wheels[i+1],t=hopDuration(b.x-a.x),flavor=source.find(c=>c.type>=4&&c.type<=6&&c.x>a.x&&c.x<b.x);for(let k=1;k<=4;k++){let u=k/5;coins.push({x:a.x+(b.x-a.x)*u,y:topContact(a).y*(1-u)+topContact(b).y*u-4*arcHeight(b.x-a.x,(b.y-b.r)-(a.y-a.r))*u*(1-u),type:flavor?flavor.type:4,taken:[false,false]})}}for(let rocket of coins.filter(c=>c.type===7)){let i=wheels.findIndex((w,j)=>j>0&&rocket.x>=wheels[j-1].x&&rocket.x<=w.x);if(i>0){let a=wheels[i-1],b=wheels[i],u=(rocket.x-a.x)/(b.x-a.x),t=hopDuration(b.x-a.x);rocket.y=topContact(a).y*(1-u)+topContact(b).y*u-4*arcHeight(b.x-a.x,(b.y-b.r)-(a.y-a.r))*u*(1-u)}}return coins}
+function singleCoinTrail(wheels,source=[]){let coins=source.filter(c=>c.type===7).map(c=>({...c,taken:[false,false]}));for(let i=0;i<wheels.length-1;i++){let a=wheels[i],b=wheels[i+1],t=hopDuration(b.x-a.x),flavor=source.find(c=>c.type>=4&&c.type<=6&&c.x>a.x&&c.x<b.x);for(let k=1;k<=4;k++){let u=k/5;coins.push({x:a.x+(b.x-a.x)*u,y:topContact(a).y*(1-u)+topContact(b).y*u-4*routeHeight(b.x-a.x,topContact(b).y-topContact(a).y)*u*(1-u),type:flavor?flavor.type:4,taken:[false,false]})}}for(let rocket of coins.filter(c=>c.type===7)){let i=wheels.findIndex((w,j)=>j>0&&rocket.x>=wheels[j-1].x&&rocket.x<=w.x);if(i>0){let a=wheels[i-1],b=wheels[i],u=(rocket.x-a.x)/(b.x-a.x),t=hopDuration(b.x-a.x);rocket.y=topContact(a).y*(1-u)+topContact(b).y*u-4*routeHeight(b.x-a.x,topContact(b).y-topContact(a).y)*u*(1-u)}}return coins}
 function arcHeight(dx,dy){return (42+Math.min(38,Math.abs(dx)*.09)+Math.abs(dy)*.26)*(testConfig?.rules?.arcScale||100)/100}
-// Automated launches from the upper wheel arc steer to the next platform.
-// Sideways (midway) and upside-down launches retain their missed trajectory.
-function automatedHop(){return false}
-function upperLaunch(p){return Math.sin(p.a??-Math.PI/2)<-.25}
-function hopPlan(p,target,party=false,duration=null){let tx=target.x,t=(duration||hopDuration(tx-p.x,1))*1.4,ty=topContact(target,(target.rot||0)+target.omega*t).y;let aim=Math.atan2(ty-p.y,tx-p.x),miss=automatedHop(p,party)&&p.wheel>=0?!upperLaunch(p):Math.cos((p.a??aim)-aim)<.25;const fixed=p.wheel>=0&&G.world.wheels[p.wheel]?.testArt&&G.world.wheels[p.wheel].omega===0;if(miss&&!fixed&&!G.rules.assist&&!p.rebound){let angle=p.a??aim,speed=Math.max(180,Math.min(360,Math.abs(tx-p.x)/t)),vx=Math.cos(angle)*speed,vy=Math.sin(angle)*speed,gravity=HOP_GRAVITY;tx=p.x+vx*t;ty=p.y+vy*t+.5*gravity*t*t;return {tx,ty,duration:t,height:gravity*t*t/8,gravity,arcX:0,arcY:-gravity*t*t/8,miss:true,vx,vy}}let height=Math.max(arcHeight(tx-p.x,ty-p.y),Math.abs(ty-p.y)/4+40),arcX=0,arcY=-height,gravity=8*height/(t*t);return {tx,ty,duration:t,height,gravity,arcX,arcY,miss,vx:(tx-p.x+4*arcX)/t,vy:(ty-p.y+4*arcY)/t}}
-function beginHop(p,target,index,party=false,duration=null){let plan=hopPlan(p,target,party,duration),origin=p.wheel>=0?p.wheel:p.lastWheel;p.from=origin;p.lastWheel=origin;p.missedLaunch=!!plan.miss;p.usedDouble=false;p.launchAngle=p.a??-Math.PI/2;p.target=index;p.targetAttachAngle=-Math.PI/2-platformPhase(target,party)-target.omega*plan.duration;p.sx=p.x;p.sy=p.y;p.tx=plan.tx;p.ty=plan.ty;p.duration=plan.duration;p.arcX=plan.arcX;p.arcY=plan.arcY;p.flightVX=plan.vx;p.hopGravity=plan.gravity;p.startVy=plan.vy;p.vx=plan.vx;p.vy=plan.vy;p.air=0;p.cool=.08;p.wheel=-1;p.wait=0;p.guided=true;p.parryAwarded=false;p.parryUntil=0;p.jumpStacks=Math.min(MAX_JUMP_STACKS,p.bank||0);p.bank=0;p.stackBoosts=Array.from({length:p.jumpStacks},()=>({at:0,height:12}));p.lastStackAt=G.elapsed;p.fallScreamed=false;p.jumps=(p.jumps||0)+1;if(!p.silentLaunch){sound('Jump3')}}
+// Work in the same local coordinates as paintPlatform. Intersect a vertical
+// line at the player's feet with the rotated polygon or ellipse.
+function surfaceY(w,x,phase=w.rot||0){
+ if(w.type===8)return Infinity;
+ const dx=x-w.x,rx=w.r,ry=verticalRadius(w);
+ if(Math.abs(dx)>Math.hypot(rx,ry))return Infinity;
+ const c=Math.cos(phase),s=Math.sin(phase),v=vertices(w.testArt?.shape);
+ let top=Infinity;
+ if(v){
+  for(let i=0;i<v.length;i++){
+   const [a,b]=v[i],[d,e]=v[(i+1)%v.length];
+   const x0=a*rx*c-b*ry*s,x1=d*rx*c-e*ry*s;
+   if(dx<Math.min(x0,x1)-1e-7||dx>Math.max(x0,x1)+1e-7)continue;
+   const y0=a*rx*s+b*ry*c,y1=d*rx*s+e*ry*c;
+   top=Math.min(top,Math.abs(x1-x0)<1e-7?Math.min(y0,y1):y0+(dx-x0)*(y1-y0)/(x1-x0))
+  }
+ }else{
+  const span2=rx*rx*c*c+ry*ry*s*s;
+  if(dx*dx>span2+1e-7)return Infinity;
+  top=((rx*rx-ry*ry)*s*c*dx-rx*ry*Math.sqrt(Math.max(0,span2-dx*dx)))/span2
+ }
+ return w.y+top-footOffset()
+}
+function footOffset(){return testConfig?.hero?.image?(testConfig.hero.offset||0)/baseZoom():28*OBJECT_SCALE}
+function smoothUnit(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)}
+function routeHeight(dx,dy){return Math.max(arcHeight(dx,dy),Math.abs(dy)/4+40)}
+function referenceTop(w){
+ const phase=isFlat(w.testArt)?0:(w.testArt?.angle||0)*Math.PI/180;
+ return topContact(w,phase).y
+}
+function hopPlan(p,target,party=false,duration=null){
+ const source=G.world.wheels[p.wheel],tx=target.x;
+ const span=tx-(source?.x??p.x),t=(duration||hopDuration(span))*1.4;
+ const ty=referenceTop(target),aim=Math.atan2(ty-p.y,tx-p.x),angle=p.a??aim;
+ const fixed=source?.testArt&&source.omega===0;
+ // A top launch is valid even when the next platform is lower.
+ const miss=!!source&&!fixed&&!G.rules.assist&&!p.rebound&&!p.silentLaunch&&
+   Math.sin(angle)>-.25&&Math.cos(angle-aim)<.25;
+ if(miss){
+  const speed=Math.max(180,Math.min(360,Math.abs(tx-p.x)/t)),vx=Math.cos(angle)*speed,vy=Math.sin(angle)*speed,gravity=HOP_GRAVITY;
+  return {tx:p.x+vx*t,ty:p.y+vy*t+.5*gravity*t*t,duration:t,height:gravity*t*t/8,gravity,arcX:0,arcY:-gravity*t*t/8,miss:true,vx,vy}
+ }
+ const height=routeHeight(span,ty-(source?referenceTop(source):p.y));
+ return {tx,ty,duration:t,height,gravity:8*height/(t*t),arcX:0,arcY:-height,miss:false,vx:(tx-p.x)/t,vy:(ty-p.y-4*height)/t}
+}
+function beginHop(p,target,index,party=false,duration=null){let plan=hopPlan(p,target,party,duration),origin=p.wheel>=0?p.wheel:p.lastWheel;p.rimStart=p.wheel>=0&&!p.rebound;p.from=origin;p.lastWheel=origin;p.missedLaunch=!!plan.miss;p.usedDouble=false;p.launchAngle=p.a??-Math.PI/2;p.sweep=Math.atan2(Math.sin(-Math.PI/2-p.launchAngle),Math.cos(-Math.PI/2-p.launchAngle));
+p.liftTime=p.rimStart&&!plan.miss&&G.world.wheels[origin]?.type!==8&&
+ (Math.sin(p.launchAngle)>-.12||Math.cos(p.launchAngle)<-.45||p.y>surfaceY(G.world.wheels[origin],p.x)+.01)?Math.max(.16,Math.abs(p.sweep)*.135):0;
+p.target=index;p.targetAttachAngle=-Math.PI/2-platformPhase(target,party)-target.omega*plan.duration;p.sx=p.x;p.sy=p.y;p.tx=plan.tx;p.ty=plan.ty;p.duration=plan.duration;p.arcX=plan.arcX;p.arcY=plan.arcY;p.flightVX=plan.vx;p.hopGravity=plan.gravity;p.startVy=plan.vy;p.vx=plan.vx;p.vy=plan.vy;p.air=0;p.cool=.08;p.wheel=-1;p.wait=0;p.guided=true;p.parryAwarded=false;p.parryUntil=0;p.jumpStacks=Math.min(MAX_JUMP_STACKS,p.bank||0);p.bank=0;p.stackBoosts=Array.from({length:p.jumpStacks},()=>({at:0,height:12}));p.lastStackAt=G.elapsed;p.fallScreamed=false;p.jumps=(p.jumps||0)+1;if(!p.silentLaunch){sound('Jump3')}}
 function hopCoordinates(p,t){let u=Math.max(0,Math.min(1,t/p.duration)),ax=p.arcX||0,ay=p.arcY??(-p.hopGravity*p.duration*p.duration/8),x=p.sx+(p.tx-p.sx)*u+4*ax*u*(1-u),y=p.sy+(p.ty-p.sy)*u+4*ay*u*(1-u),vx=(p.tx-p.sx+4*ax*(1-2*u))/p.duration,vy=(p.ty-p.sy+4*ay*(1-2*u))/p.duration;let length=Math.hypot(ax,ay)||1;for(let b of p.stackBoosts||[]){let remaining=p.duration-b.at;if(remaining<=0)continue;let v=Math.max(0,Math.min(1,(t-b.at)/remaining)),offset=b.height*16*v*v*(1-v)*(1-v),dv=b.height*32*v*(1-v)*(1-2*v)/remaining;x+=ax/length*offset;y+=ay/length*offset;vx+=ax/length*dv;vy+=ay/length*dv}return {x,y,vx,vy}}
 
 function awardParry(p){if(p.parryAwarded)return false;p.parryAwarded=true;p.parries=(p.parries||0)+1;p.bank=Math.min(MAX_JUMP_STACKS,(p.bank||0)+1);p.parryFlash=G.elapsed+.38;if(!p.bot){sound('Combo2',.45);message('PERFECT PARRY · +1 jump stack');particles(p.x,p.y,'#a5ffff',18)}return true}
 function tryParry(){if(!G||G.over||G.paused||['cannon','dodge','rain'].includes(G.mode))return false;let p=G.player;if(p.wheel>=0||p.parryAwarded||G.elapsed<(p.parryCooldown||0))return false;p.parryCooldown=G.elapsed+.24;p.parryUntil=G.elapsed+PARRY_WINDOW;p.parryFlash=G.elapsed+.18;let target=G.world.wheels[p.target];if(p.guided&&p.duration-p.air<=PARRY_WINDOW||!p.guided&&target&&distance(p,target)<target.r+62)return awardParry(p);message('Parry window · time it just before landing');return false}
 function stackJump(p){if(!G||G.over||G.paused||p.wheel>=0||G.elapsed-(p.lastStackAt||0)<.12)return false;p.lastStackAt=G.elapsed;if((p.jumpStacks||0)>=MAX_JUMP_STACKS){if((p.bank||0)<MAX_JUMP_STACKS){p.bank=(p.bank||0)+1;if(!p.bot)message('Jump stack saved for the next platform')}return false}p.jumpStacks=(p.jumpStacks||0)+1;p.usedDouble=true;if(p.guided){if(p.duration-p.air>.14)p.stackBoosts.push({at:p.air,height:36});else p.bank=Math.min(MAX_JUMP_STACKS,(p.bank||0)+1)}else{p.vy=Math.max(-250,p.vy-90);let target=G.world.wheels[p.target];if(target)p.vx=Math.sign(target.x-p.x)*Math.min(320,Math.abs(target.x-p.x)/.5)}if(!p.bot){sound('Combo1',.38);message('JUMP STACK '+p.jumpStacks+'/'+MAX_JUMP_STACKS)}return true}
 function landHop(p,w,party=false){let enemies=(G.world.objects||[]).filter(o=>o.type==='enemy'&&!o.cleared&&o.wheelIndex===p.target);if(enemies.length&&!p.usedDouble&&!protectedHit(p)){message('Double jump to clear the enemy!');fail(p);return}for(let o of enemies){o.cleared=true;particles(o.x,o.y,'#9ef7bb',6)}if(enemies.length)message('Enemy cleared!');p.wheel=p.target;cue(w,true);p.maxWheel=Math.max(p.maxWheel,p.target);if(!p.parryAwarded&&p.parryUntil>=G.elapsed)awardParry(p);p.attachAngle=-Math.PI/2-platformPhase(w,party);pinRacer(p,w,party);p.vx=p.vy=0;p.wait=0;p.cool=0;p.guided=false;p.rocketUntil=0;p.cannonFlight=false;p.jumpStacks=0;p.stackBoosts=[];p.fallScreamed=false;landingFeedback(p,party);if(!p.bot){particles(p.x,p.y,'#7ef5ff',8);}}
-function stepHop(p,dt,party=false){
- if(!p.guided){let previousY=p.y;p.air+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt+.5*HOP_GRAVITY*dt*dt;p.vy+=HOP_GRAVITY*dt;let w=G.world.wheels[p.target];if(w&&p.vy>0&&previousY<=topContact(w).y&&p.y>=topContact(w).y&&Math.abs(p.x-w.x)<=Math.max(8,w.r*.3)){landHop(p,w,party);return}if(p.y>768+160||p.air>4.7){fail(p)}return}
- p.air+=dt;let t=Math.min(p.air,p.duration),point=hopCoordinates(p,t);p.x=point.x;p.y=point.y;p.vx=point.vx;p.vy=point.vy;let target=G.world.wheels[p.target];if(target&&!p.missedLaunch&&p.air/p.duration>.55){const top=topContact(target).y;if(Math.abs(p.x-target.x)<=target.r){p.y=Math.min(p.y,top)}}
- if(p.air>=p.duration){let w=G.world.wheels[p.target];if(w&&!p.missedLaunch)landHop(p,w,party);else{p.guided=false;p.rocketUntil=0;p.cool=0}}
+// A missed jump remains ballistic. Sweep the descending foot across the
+// moving surface so even a narrow ledge between frames can catch the player.
+function stepFall(p,dt,party){
+ const w=G.world.wheels[p.target],x0=p.x,y0=p.y;
+ p.air+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt+.5*HOP_GRAVITY*dt*dt;p.vy+=HOP_GRAVITY*dt;
+ if(!w||p.vy<=0||p.cool>0)return;
+ const steps=Math.max(1,Math.ceil(Math.abs(p.x-x0)/Math.max(.25,Math.min(2,w.r*.25))));
+ const phase=w.previousRot??w.rot;
+ let last=surfaceY(w,x0,phase)-y0;
+ for(let i=1;i<=steps;i++){
+  const t=i/steps,x=x0+(p.x-x0)*t,y=y0+(p.y-y0)*t;
+  const edge=surfaceY(w,x,phase+t*(w.rot-phase));
+  if(last>=0&&y>=edge&&(Number.isFinite(last)||y<=w.y)&&Number.isFinite(edge)){
+   landHop(p,w,party);return
+  }
+  last=edge-y
+ }
 }
-
+function stepHop(p,dt,party=false){
+ if(!p.guided||p.missedLaunch){p.guided=false;stepFall(p,dt,party);return}
+ const oldY=p.y,oldX=p.x;
+ p.air+=dt;
+ const wheels=G.world.wheels,source=wheels[p.from];
+ if(source&&p.rimStart&&p.liftTime>0&&p.air<p.liftTime){
+  const v=p.air/p.liftTime;
+  const angle=p.launchAngle+p.sweep*smoothUnit(v);
+  const rim=rideRadius(null,source,false,angle);
+  const outer=Math.hypot(source.r,verticalRadius(source))+footOffset();
+  const clearance=Math.sin(Math.PI*smoothUnit(v));
+  const radius=rim+(outer-rim)*clearance;
+  p.x=source.x+Math.cos(angle)*radius;p.y=source.y+Math.sin(angle)*radius;
+  p.vx=(p.x-oldX)/dt;p.vy=(p.y-oldY)/dt;
+  return
+ }
+ if(p.liftTime>0){
+  p.air-=p.liftTime;p.liftTime=0;
+  p.sx=source.x;p.sy=topContact(source).y;
+  p.launchAngle=-Math.PI/2;
+  for(const b of p.stackBoosts)b.at=0
+ }
+ const t=Math.min(p.air,p.duration),u=t/p.duration,point=hopCoordinates(p,t);
+ const target=wheels[p.target];
+ p.x=point.x;p.y=point.y;p.vx=point.vx;p.vy=point.vy;
+ if(target)p.y+=(topContact(target).y-p.ty)*smoothUnit((u-.4)/.6);
+ for(let i=Math.max(0,p.from);i<=p.target;i++){
+  const w=wheels[i];
+  if(!w||w.type===8)continue;
+  if(i===p.from&&!p.rimStart)continue;
+  const edge=surfaceY(w,p.x);
+  if(edge<p.y)p.y=edge
+ }
+ if(dt>0)p.vy=(p.y-oldY)/dt;
+ if(p.air>=p.duration&&target)landHop(p,target,party)
+}
 function bindParryControl(){let b=document.getElementById('parry');if(b)b.onpointerdown=e=>{e.preventDefault();e.stopPropagation();tryParry()}}
 function jumpStatus(p){return 'Stacks '+(p.jumpStacks||0)+'/3'+((p.bank||0)?' · saved '+p.bank:'')+' · Parries '+(p.parries||0)}
 function drawParryRing(p,x,y){if(!G||!(p.parryFlash>G.elapsed))return;ctx.save();ctx.globalAlpha=Math.min(1,(p.parryFlash-G.elapsed)/.18);ctx.strokeStyle=p.parryAwarded?'#fff5b0':'#8afaff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,33*OBJECT_SCALE,0,TAU);ctx.stroke();ctx.restore()}
@@ -196,7 +296,7 @@ function firePlatformCannon(p,w,target,index){
  p.silentLaunch=true;beginHop(p,target,index,false,Math.max(.42,hopDuration(target.x-w.x)*1.2));p.silentLaunch=false;p.cannonFlight=true;
  // The source angle determines the muzzle orientation and initial blast. The
  // adapted route still lands on the next platform rather than skipping it.
- let a=cannonAngle(w),muzzle=44*OBJECT_SCALE;p.sx=w.x+Math.cos(a)*muzzle;p.sy=w.y+Math.sin(a)*muzzle;p.x=p.sx;p.y=p.sy;let h=arcHeight(p.tx-p.sx,p.ty-p.sy);p.missedLaunch=false;p.tx=target.x;p.ty=topContact(target,(target.rot||0)+target.omega*p.duration).y;p.arcX=0;p.arcY=-Math.max(h,Math.abs(p.ty-p.sy)/4+40);p.flightVX=(p.tx-p.sx)/p.duration;p.hopGravity=8*arcHeight(p.tx-p.sx,p.ty-p.sy)/(p.duration*p.duration);p.startVy=(p.ty-p.sy-.5*p.hopGravity*p.duration*p.duration)/p.duration;p.vx=p.flightVX;p.vy=p.startVy;
+ let a=cannonAngle(w),muzzle=44*OBJECT_SCALE;p.sx=w.x+Math.cos(a)*muzzle;p.sy=w.y+Math.sin(a)*muzzle;p.x=p.sx;p.y=p.sy;p.missedLaunch=false;p.tx=target.x;p.ty=referenceTop(target);p.arcX=0;p.arcY=-routeHeight(p.tx-p.sx,p.ty-p.sy);p.flightVX=(p.tx-p.sx)/p.duration;p.hopGravity=-8*p.arcY/(p.duration*p.duration);p.startVy=(p.ty-p.sy-.5*p.hopGravity*p.duration*p.duration)/p.duration;p.vx=p.flightVX;p.vy=p.startVy;
  if(!p.bot){sound('Cannon1',.65);particles(p.sx,p.sy,'#ffb74b',22);message('CANNON BLAST')}
 }
 function activateRocket(p){
