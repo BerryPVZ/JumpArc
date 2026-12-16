@@ -35,7 +35,7 @@ lab.innerHTML=`<style>
 <div class="row45"><input id="labName" type="text" maxlength="62" placeholder="Asset name"><button id="labSave">Save locally</button></div>
 <div class="row45"><select id="labTarget" aria-label="Apply destination"></select><button class="go45" id="labApply">Apply asset</button></div>
 <output id="labStatus" role="status"></output></div>
-<div><div class="row45"><b>Asset library</b><select id="labFilter"><option value="">All collections</option><option>Saved</option></select></div>
+<div><div class="row45"><b>Asset library</b><button type="button" id="gallery46">Screenshots</button><select id="labFilter"><option value="">All collections</option><option>Saved</option></select></div>
 <p>White Cows Can Jump cutouts come from the supplied screenshot. Other sets are original designs. Open a game title for reference screenshots.</p>
 <div id="labGrid"></div></div></div>`;
 document.body.append(lab);
@@ -204,9 +204,45 @@ function save(list){
  try{localStorage.setItem(storeKey,JSON.stringify(list));saved=list;return true}
  catch{status('Browser storage full or blocked. Download a PNG instead.');return false}
 }
+let browsing=false;
+const shots={"c1": ["644291766_0", "644291766_1", "644469250_1"], "c2": ["p5-52", "p5-53"], "u25": ["J50-2", "J50-0", "J50-1", "J50-3", "J50-4", "J50-5", "J50-6", "J50-7", "J50-8", "J50-9", "wccj-gameplay", "wccj-menu", "wccj-levels"], "p2": ["683804090_1", "683804090_2", "683804090_0"], "ad3": ["J27-2", "J27-0", "J27-1", "J27-3", "J27-4", "J27-5", "J27-6", "J27-7", "ad3_angry_2", "ad3_angry_5", "ad3_angry_6", "ad3_angry_1", "ad3_angry_3", "ad3_angry_4"], "J38": ["J38-0", "J38-1", "J38-2", "J38-3", "J38-4"], "J113": ["J113-0", "J113-1", "J113-2", "J113-3", "J113-4"], "J114": ["J114-v39-0", "J114-v39-1", "J114-v39-2"], "J124": ["J124-v39-0", "J124-v39-1", "J124-v39-2"]};
+const viewer=document.createElement('dialog');
+viewer.style.cssText='max-width:94vw;background:#142439;color:white;border:1px solid #587697;border-radius:14px;padding:12px';
+viewer.innerHTML='<div class="row45"><button id="prev46">Previous</button><span id="label46"></span><button id="next46">Next</button><button id="close46">Close</button></div><img id="shot46" style="display:block;max-width:86vw;max-height:76vh;margin:auto;object-fit:contain">';
+lab.append(viewer);
+let activeGroup,slideIndex;
+function showShot(group,index){
+ activeGroup=group;
+ const [name,id]=group,list=shots[id];
+ slideIndex=(index+list.length)%list.length;
+ $('shot46').src='images/'+list[slideIndex]+'.webp';
+ $('label46').textContent=name+' · '+(slideIndex+1)+' / '+list.length;
+ if(!viewer.open)viewer.showModal()
+}
+$('close46').onclick=()=>viewer.close();
+$('prev46').onclick=()=>showShot(activeGroup,slideIndex-1);
+$('next46').onclick=()=>showShot(activeGroup,slideIndex+1);
+viewer.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();showShot(activeGroup,slideIndex+(e.key==='ArrowLeft'?-1:1))}};
+$('gallery46').onclick=()=>{
+ browsing=!browsing;$('gallery46').textContent=browsing?'Back to assets':'Screenshots';
+ $('labFilter').options[1].disabled=browsing;
+ if($('labFilter').value==='Saved')$('labFilter').value='';
+ render()
+};
 function render(){
  const grid=$('labGrid'),filter=$('labFilter').value;grid.replaceChildren();
- for(const [group,code] of [['Saved'],...sets]){
+ if(browsing){
+ for(const pair of sets){
+  const [group,id]=pair;if(filter&&filter!==group)continue;
+  const title=document.createElement('strong');title.textContent=group;grid.append(title);
+  shots[id].forEach((key,i)=>{
+   const btn=document.createElement('button'),img=new Image();img.loading='lazy';img.alt=group+' screenshot '+(i+1);
+   img.src='images/'+key+'.webp';btn.append(img);btn.onclick=()=>showShot(pair,i);grid.append(btn)
+  })
+ }
+ return
+}
+for(const [group,code] of [['Saved'],...sets]){
   if(filter&&filter!==group)continue;
   const items=code?library.filter(i=>i.group===group):saved;
   if(!items.length&&!filter)continue;
@@ -226,7 +262,7 @@ function render(){
 $('labFilter').onchange=render;
 $('labSave').onclick=()=>{
  const item={name:$('labName').value.trim()||'Cutout',url:cv.toDataURL()};
- if(save([item,...saved])){$('labFilter').value='Saved';render();status('Saved in this browser.')}
+ if(save([item,...saved])){if(browsing)$('gallery46').click();$('labFilter').value='Saved';render();status('Saved in this browser.')}
 };
 $('openArtLab').onclick=()=>{
  const sel=$('labTarget'),l=current();sel.replaceChildren();
