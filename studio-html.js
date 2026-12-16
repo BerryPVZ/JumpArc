@@ -38,7 +38,7 @@ async function resource(path,binary=false){
 async function makeHTML(){
  const play=await makeTestConfig();
  const project={play,level:makeLevel(),selected,settings:editorValues(),resources:{}};
- const [engine,css,template]=await Promise.all([resource('playtest-engine.js?v=39'),resource('playtest.css'),resource('playtest.html?v=39')]);
+ const [engine,css,template]=await Promise.all([resource('playtest-engine.js?v=40'),resource('playtest.css'),resource('playtest.html?v=40')]);
  const paths=[...new Set(engine.match(/playtest-assets\/[\w.-]+/g))];
  if(!paths.length||!template.includes('id="viewport"'))throw Error('Play test resources unavailable.');
  if(!play.hud.fontData&&['GROBOLD','karlson'].includes(play.hud.font)){
@@ -135,7 +135,7 @@ async function applySprite(src){
  if(target==='background')bg=image;
  else if(target==='jump'||target==='fall'){
   l[target+'Img']=image;l.pose=target;
- }else if(l.type==='wheel')setWheelArtwork(image);
+ }else if(l.type==='wheel'){l.img=image;l.customSurface=true}
  else if(l.type==='coin'){
   coinArtwork[l.coinColor]=image;refreshCoinLayers(l.coinColor);
   const thumb=$('coinPreview-'+l.coinColor);thumb.src=src;thumb.hidden=false;

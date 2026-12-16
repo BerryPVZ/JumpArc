@@ -26,3 +26,17 @@ header .bar{height:auto;justify-content:space-between}
 header .brand{color:#eef6ff}
 header .brand:hover{color:var(--accent)}
 @media(max-width:900px){header .bar{padding-block:8px}.top-actions button{white-space:normal}}
+
+.routeTools{border:1px solid #93afc766;border-radius:12px;padding:10px 12px;margin:10px 0}
+.routeTools summary{cursor:pointer;font-weight:750}
+.routeTools[open] summary{margin-bottom:12px}
+.routeTools .buttons{flex-wrap:wrap}
+.tools button:disabled,.tools input:disabled{opacity:.48;cursor:default}
+
+.routeTools[open]{display:grid;gap:10px}
+.routeTools[open] summary{margin-bottom:0}
+.routeTools,.routeTools label,.routeTools input,.routeTools select,.two-col>*{min-width:0;max-width:100%}
+.routeTools p,.routeTools #trackName{overflow-wrap:anywhere}
+.routeTools label span{display:block}
+.routeTools .buttons button{flex:1 1 112px}
+.routeTools button{white-space:normal}
