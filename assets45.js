@@ -38,11 +38,14 @@ lab.innerHTML=`<style>
 #artLab #drop48{border:2px dashed #6adbc9;background:#132e3a;color:#a8f5ea;width:100%;padding:17px 8px;font-weight:bold}
 #artLab #drop48.over{background:#245958;border-color:white}
 #tray48:not(:empty){margin:9px 0;max-height:170px}
+#labUpload{position:relative;display:inline-flex;align-items:center;min-height:46px;padding:0 14px;border-radius:12px;background:#1266bc;color:white;font-weight:bold;overflow:hidden}
+#labUpload:focus-within{outline:3px solid orange}
+#labUpload #labFile{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 </style>
 <div class="row45"><h2>Asset studio</h2><button id="labClose">Close</button></div>
 <form id="labSearch" class="row45"><input type="text" required id="labQuery" placeholder="Search for an image" aria-label="Google Images query"><small>before:2019</small><button class="go45">Google Images ↗</button></form>
 <div id="labBody"><div>
-<div class="row45"><button id="labUpload">Open image</button><input hidden id="labFile" type="file" accept="image/*"><button id="labLayer">From layer</button><small>Or paste / drop an image</small></div>
+<div class="row45"><label id="labUpload">Choose photos<input id="labFile" type="file" multiple accept="image/*"></label><button type="button" id="browse50">Browse files</button><input type="file" hidden id="files50"><button type="button" id="paste50">Paste image</button><button id="labLayer">From layer</button></div><small id="help50" role="status">On Android, long-press a Google image and choose Download image. Return here and tap Browse files → Downloads.</small>
 <div id="labStage"><div id="resize48"><canvas id="labCanvas" width="360" height="240"></canvas></div></div>
 <div class="row45 sizes48"><label>W <input type="number" min="1" max="2048" id="width48"></label><label>H <input type="number" min="1" max="2048" id="height48"></label><button id="reset48">Original size</button></div>
 <small>Drag corners to scale or edges to stretch. Dimensions are in pixels.</small><output id="attribution48"></output>
@@ -77,8 +80,22 @@ function load(im,name){customSize=false;$('attribution48').textContent='';
  $('labName').value=name;controls();if(s<1)status('Scaled to '+cv.width+' × '+cv.height+' for editing.')
 }
 async function openFile(f){if(!f)return;try{load(await readImage(f),f.name.replace(/\.[^.]*$/,''))}catch{status('Choose a valid image file.')}}
-$('labUpload').onclick=()=>$('labFile').click();
-$('labFile').onchange=e=>{openFile(e.target.files[0]);e.target.value=''};
+const help50=t=>$('help50').textContent=t;
+$('browse50').onclick=()=>$('files50').click();
+for(const input of [$('labFile'),$('files50')])input.onchange=async()=>{
+ const files=Array.from(input.files).slice(0,100);
+ input.value='';
+ for(const file of files)await import48(file)
+};
+$('paste50').onclick=async()=>{
+ try{
+  for(const item of await navigator.clipboard.read()){
+   const type=item.types.find(t=>t.startsWith('image/'));
+   if(type)return import48(new File([await item.getType(type)],'Clipboard',{type}))
+  }
+  help50('No image on the clipboard. Download the picture and tap Browse files.')
+ }catch{help50('Clipboard unavailable. Tap Choose photos or Browse files to open a downloaded image.')}
+};
 lab.ondragover=e=>e.preventDefault();lab.ondrop=e=>{e.preventDefault();openFile(e.dataTransfer.files[0])};
 document.addEventListener('paste',e=>{if(lab.open&&e.clipboardData.files.length){e.preventDefault();import48(e.clipboardData.files[0])}});
 $('labLayer').onclick=()=>{const l=current(),im=l&&previewImage(l);if(im)load(im,l.name);else status('Select a layer with image artwork first.')};
@@ -323,7 +340,7 @@ $('labSearch').onsubmit=e=>{
  const url='https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q+' before:2019');
  const w=Math.min(780,Math.round(screen.availWidth*.48));
  window.open(url,'jumpImageSearch','popup=yes,resizable=yes,scrollbars=yes,width='+w+',height='+Math.max(460,screen.availHeight-100)+',left='+(screen.availWidth-w)+',top=40');
- note('Drag a result onto the panel. If the host blocks dragging, copy the image and paste it here.')
+ note('Download an image, then tap Browse files → Downloads. Desktop users can also drag or paste.')
 };
 $('drop48').onclick=()=>$('resultFiles').click();
 lab.ondragover=e=>{e.preventDefault();$('drop48').classList.add('over')};
@@ -337,7 +354,7 @@ function put48(src,title,select=false){
  }
  const im=new Image(),btn=document.createElement('button');
  im.alt=title;btn.title=title;btn.append(im);
- btn.onclick=()=>{load(im,title);note('Choose a destination below the editor, then apply.')};
+ btn.onclick=()=>{load(im,title);help50('Choose what to replace below the preview, then tap Apply asset.');note('Choose a destination below the editor, then apply.')};
  im.onload=()=>{
   if(!select&&(im.naturalWidth<36||im.naturalHeight<30))return;
   tray.prepend(btn);if(tray.childElementCount>100)tray.lastElementChild.remove();
@@ -359,7 +376,7 @@ async function import48(file){
   const c=document.createElement('canvas'),s=Math.min(1,2048/Math.max(im.width,im.height));
   c.width=Math.max(1,Math.round(s*im.width));c.height=Math.max(1,Math.round(s*im.height));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
   put48(c.toDataURL(),file.name.replace(/\.[^.]*$/,'')||lastQuery||'Image',true)
- }catch{note('Could not decode the image. Try a PNG, JPEG or WebP.')}
+ }catch{help50('Choose a PNG, JPEG or WebP image.');note('Could not decode the image. Try a PNG, JPEG or WebP.')}
 }
 $('importResults').onclick=()=>$('resultFiles').click();
 $('resultFiles').onchange=e=>{Array.from(e.target.files).slice(0,100).forEach(import48);e.target.value=''};
@@ -376,7 +393,7 @@ lab.ondrop=async e=>{
   const r=await fetch(src,{credentials:'omit',referrerPolicy:'no-referrer'});
   if(!r.ok||!r.headers.get('content-type')?.startsWith('image/'))throw Error();
   await import48(new File([await r.blob()],lastQuery||'Image'))
- }catch{note('This website blocks direct imports. Copy the image itself, then paste here.')}
+ }catch{note('This website blocks direct imports. Download the image and tap Browse files.')}
 };
 const frame=$('resize48');
 let resizeState=null,customSize=false;
