@@ -1,0 +1,39 @@
+name: Publish Jump Archive source
+on:
+  push:
+    branches: [import-jump-archive]
+    paths: ['.github/workflows/import.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Download verified public source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          base='https://jump-archive-berry.pvzenjoyer2000.chatgpt.site/github-import-4568c976'
+          mkdir -p /tmp/jumparc-import
+          for attempt in $(seq 1 30); do
+            if curl -fsSL --max-time 60 "$base/part-00" -o /tmp/jumparc-import/part-00; then break; fi
+            sleep 10
+          done
+          for i in 01 02 03; do curl -fsSL --retry 5 "$base/part-$i" -o "/tmp/jumparc-import/part-$i"; done
+          cat /tmp/jumparc-import/part-* > /tmp/jumparc-import/source.zip
+          echo '4568c9766100852801701665db350d6b64dc637d2f344318e3d4c2a9120d4b80  /tmp/jumparc-import/source.zip' | sha256sum -c -
+          unzip -oq /tmp/jumparc-import/source.zip -d .
+          node --check main.js
+          node --check maker.js
+          node --check playtest-engine.js
+      - name: Commit and publish complete site
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m 'Publish complete Jump Archive with latest Gameplay Studio'
+          git push origin HEAD:main
