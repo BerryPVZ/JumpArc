@@ -1767,5 +1767,15 @@
     "path": "icons/J58.webp",
     "url": "https://lh3.googleusercontent.com/j5Uome-_GLqJYxWnEOUtIdaBx7gdEvjyqInJ4WctWFparaIvUtAwGNHmKHUdvMeB8oo=s150",
     "id": "com.leapfrog.dragon"
+  },
+  "J101": {
+    "path": "icons/J101.webp",
+    "url": "https://is1-ssl.mzstatic.com/image/thumb/Purple6/v4/5f/2b/b9/5f2bb96d-0f99-91f8-7d26-d2c845f9fd5b/mzl.lcglapsb.png/512x512bb.png",
+    "id": "693898945"
+  },
+  "J102": {
+    "path": "icons/J102.webp",
+    "url": "https://assets.appmeme.com/com.heatherallard.damjam--ipa-1_1-icon.webp",
+    "id": "com.heatherallard.damjam"
   }
 }
