@@ -214,7 +214,7 @@ for(let i=1;i<25;i++){const o=document.createElement('option');o.value=i;o.textC
 for(const color of ['gold','red','blue']){const file=$('coinTexture-'+color),preview=$('coinPreview-'+color);file.onchange=async()=>{try{const im=await readImage(file.files[0]);if(im){coinArtwork[color]=im;refreshCoinLayers(color);preview.src=imageData(im);preview.hidden=false;message(color+' coin texture loaded.')}}catch(e){message(e.message)}file.value=''};$('coinReset-'+color).onclick=()=>{coinArtwork[color]=null;refreshCoinLayers(color);preview.hidden=true;preview.removeAttribute('src');message(color+' coin restored to default.')}} 
 let testConfig=null;
 async function makeTestConfig(){await defaultsReady;const hero=layers.find(l=>l.type==='character'),wheels=layers.filter(l=>l.type==='wheel');const audio={};for(const [id,key] of Object.entries(audioControls))audio[key]=await audioData(id);stopPreview();for(const k of coinKeys)audio[k]=coinSfx[k]?.src||null;const config={rules:readRules(),coinVolume:+$('coinVolume').value/100,width:canvas.width,height:canvas.height,zoom:Number($('testZoom').value)||1,coinSize:Number($('coinSize').value)||60,placedCoins:$('usePlacedCoins').checked?layers.filter(l=>l.type==='coin').map(l=>({x:l.x,y:l.y,type:{gold:4,red:5,blue:6}[l.coinColor],size:l.size,opacity:l.opacity??100})):null,extras:Object.fromEntries(Object.entries(extras).map(([k,v])=>[k,imageData(v)])),hud:{template:$('hud').value,font:fontFamily,fontData,size:Number($('fontSize').value),x:Number($('textX').value),y:Number($('textY').value),color:$('textColor').value,stroke:$('strokeColor').value,outline:Number($('strokeWidth').value),align:$('hudAlign').value,visible:$('showHUD').checked,pause:$('pause').checked,pauseImage:imageData(pauseArt),controls:Number($('controlSize').value),progress:$('showProgress').checked},level:+$('testLevel').value,lives:Math.max(1,Math.min(20,+$('testLives').value||3)),speed:Math.max(.25,Math.min(3,+$('testSpeed').value||1)),layout:$('testLayout').value,background:imageData(bg),bgColor:$('bgColor').value,bgFit:$('bgFit').value,hero:hero?{image:imageData(hero.img),jump:imageData(hero.jumpImg),fall:imageData(hero.fallImg),uprightAir:uprightAir(hero),size:hero.size,ratio:imageRatio(hero.img),footX:hero.footX,footY:hero.footY,offset:hero.standOffset,angle:hero.angle,flip:hero.flip,opacity:hero.opacity??100}:null,coins:Object.fromEntries(Object.entries(coinArtwork).map(([k,v])=>[k,imageData(v)])),objects:layers.filter(l=>objectTypes.includes(l.type)).map(l=>({type:l.type,zoneRate:l.zoneRate,bounceRate:l.bounceRate,x:l.x,y:l.y,size:l.size,angle:effectiveAngle(l),localAngle:l.angle,wheelId:l.wheelId||null,orbitAngle:l.orbitAngle||0,offset:l.standOffset||0,footX:l.footX,footY:l.footY,ratio:height(l)/l.size,opacity:l.opacity??100,flip:l.flip,image:imageData(l.img),projectile:imageData(l.projectileImg),speed:l.speed||320,interval:l.interval||1.5,direction:l.direction??180})),wheels:wheels.map(w=>({id:w.id,customSurface:w.customSurface,shape:w.shape,tint:w.tint,edgeWeight:w.edgeWeight,edgeStyle:w.edgeStyle,thickness:w.shape==='square'?w.size:w.thickness,kind:w.kind,delayTime:w.delayTime,spin:w.spin??1,pace:w.pace,musicAction:w.musicAction,track:w.musicAction==='track'?w.track:null,image:imageData(w.img||wheelArtwork),x:w.x,y:w.y,size:w.size,angle:w.angle,opacity:w.opacity??100,flip:w.flip})),audio};if(config.layout==='maker'&&wheels.length<2)throw Error('Place at least two wheels for a custom route.');return config}
-$('playTest').onclick=async()=>{const b=$('playTest');b.disabled=true;try{testConfig=await makeTestConfig();testConfig.startId=startWheelId;$('testTitle').textContent='Play Test · '+canvas.width+' × '+canvas.height;$('testDialog').showModal();$('testFrame').src='playtest.html?v=40';message('Play test opened.')}catch(e){message(e.message)}finally{startWheelId=null;b.disabled=false}};
+$('playTest').onclick=async()=>{const b=$('playTest');b.disabled=true;try{testConfig=await makeTestConfig();testConfig.startId=startWheelId;$('testTitle').textContent='Play Test · '+canvas.width+' × '+canvas.height;$('testDialog').showModal();$('testFrame').src='playtest.html?v=42';message('Play test opened.')}catch(e){message(e.message)}finally{startWheelId=null;b.disabled=false}};
 window.addEventListener('message',e=>{if(e.source!==$('testFrame').contentWindow)return;if(e.data?.type==='test-ready'&&testConfig)e.source.postMessage({type:'test-config',config:testConfig},'*');if(e.data?.type==='test-close')$('testDialog').close()});
 $('closeTest').onclick=()=>$('testDialog').close();$('testDialog').addEventListener('close',()=>{$('testFrame').src='about:blank';testConfig=null});
 
@@ -294,7 +294,7 @@ $('routeDelete').onclick=()=>$('remove').click();$('playRoute').onclick=()=>{$('
 function mapPoint(e){let rect=map.getBoundingClientRect(),scale=map.height/canvas.height;return{x:(e.clientX-rect.left)*map.width/rect.width/scale,y:(e.clientY-rect.top)*map.height/rect.height/scale}}
 map.onpointerdown=e=>{let q=mapPoint(e),l=[...layers].reverse().find(l=>Math.abs(q.x-l.x)<l.size/2+10&&Math.abs(q.y-l.y)<height(l)/2+10);if(l){selected=l.id;if(!l.locked){routeDrag={x:q.x-l.x,y:q.y-l.y};map.setPointerCapture(e.pointerId)}sync();draw()}};
 map.onpointermove=e=>{if(!routeDrag)return;if(!routeDrag.moved){rememberLayout();routeDrag.moved=true}let l=current(),q=mapPoint(e);if(l){l.x=Math.max(0,q.x-routeDrag.x);l.y=q.y-routeDrag.y;captureAttachment(l);sync();draw()}};map.onpointerup=map.onpointercancel=()=>routeDrag=null;
-function makeLevel(){return {version:1,rules:readRules(),placed:$('usePlacedCoins').checked,defaultWheel:imageData(wheelArtwork),coinSfx,coinVolume:+$('coinVolume').value,name:$('levelName').value,width:canvas.width,height:canvas.height,routeLength,layers:layers.map(l=>({...l,img:imageData(l.img),...(l.type==='character'?{jumpImg:imageData(l.jumpImg),fallImg:imageData(l.fallImg)}:{}),projectileImg:imageData(l.projectileImg)})),background:imageData(bg),coins:Object.fromEntries(Object.entries(coinArtwork).map(([k,v])=>[k,imageData(v)]))}}
+function makeLevel(){return {version:1,generator:randomSettings(),rules:readRules(),placed:$('usePlacedCoins').checked,defaultWheel:imageData(wheelArtwork),coinSfx,coinVolume:+$('coinVolume').value,name:$('levelName').value,width:canvas.width,height:canvas.height,routeLength,layers:layers.map(l=>({...l,img:imageData(l.img),...(l.type==='character'?{jumpImg:imageData(l.jumpImg),fallImg:imageData(l.fallImg)}:{}),projectileImg:imageData(l.projectileImg)})),background:imageData(bg),coins:Object.fromEntries(Object.entries(coinArtwork).map(([k,v])=>[k,imageData(v)]))}}
 $('saveLevel').onclick=()=>{const data=makeLevel();const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.href=url;a.download=($('levelName').value||'level').replace(/[^a-z0-9_-]/gi,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 function dataImage(src){return new Promise(resolve=>{if(typeof src!=='string'||!src.startsWith('data:image/'))return resolve(null);let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=src})}
 $('loadLevel').onchange=async e=>{try{let file=e.target.files[0];if(!file)return;if(file.size>60*1024*1024)throw Error('Level file is too large');await restoreLevel(JSON.parse(await file.text()));message('Level imported.')}catch(err){message(err.message)}e.target.value=''};
@@ -304,7 +304,7 @@ async function restoreLevel(cfg){await defaultsReady;if(cfg.version!==1||!Array.
   layer.fallImg=await dataImage(l.fallImg);
   if(!((l.pose==='jump'&&layer.jumpImg)||(l.pose==='fall'&&layer.fallImg)))layer.pose='stand';
  }
- next.push(layer)}if(!next.length)throw Error('Empty level');$('resizeMode').value='pixels';$('resolution').value='custom';$('customResolution').hidden=false;resizeCanvas(cfg.width,cfg.height);layers.splice(0,layers.length,...next);serial=Math.max(0,...layers.map(l=>Number(l.id)||0));selected=layers[0].id;wheelArtwork=await dataImage(cfg.defaultWheel)||layers.find(l=>l.type==='wheel')?.img||null;bg=await dataImage(cfg.background);for(const k in coinArtwork)coinArtwork[k]=await dataImage(cfg.coins?.[k]);routeLength=Math.max(canvas.width,Math.min(40000,Number(cfg.routeLength)||3840));$('levelLength').value=routeLength;$('levelName').value=String(cfg.name||'Imported level').slice(0,80);restoreRules(cfg.rules);$('usePlacedCoins').checked=!!cfg.placed;past.length=future.length=0;historyButtons();restoreCoinSounds(cfg.coinSfx,cfg.coinVolume);$('testLayout').value='maker';for(const color of Object.keys(coinArtwork)){
+ next.push(layer)}if(!next.length)throw Error('Empty level');$('resizeMode').value='pixels';$('resolution').value='custom';$('customResolution').hidden=false;resizeCanvas(cfg.width,cfg.height);layers.splice(0,layers.length,...next);serial=Math.max(0,...layers.map(l=>Number(l.id)||0));selected=layers[0].id;wheelArtwork=await dataImage(cfg.defaultWheel)||layers.find(l=>l.type==='wheel')?.img||null;bg=await dataImage(cfg.background);for(const k in coinArtwork)coinArtwork[k]=await dataImage(cfg.coins?.[k]);routeLength=Math.max(canvas.width,Math.min(40000,Number(cfg.routeLength)||3840));$('levelLength').value=routeLength;$('levelName').value=String(cfg.name||'Imported level').slice(0,80);restoreRules(cfg.rules);restoreGenerator(cfg.generator);$('usePlacedCoins').checked=!!cfg.placed;past.length=future.length=0;historyButtons();restoreCoinSounds(cfg.coinSfx,cfg.coinVolume);$('testLayout').value='maker';for(const color of Object.keys(coinArtwork)){
  const preview=$('coinPreview-'+color);
  preview.hidden=!coinArtwork[color];
  if(coinArtwork[color])preview.src=imageData(coinArtwork[color]);
@@ -332,7 +332,7 @@ $('arcScale').oninput=renderRoute;
 $('resetRules').onclick=()=>restoreRules();
 $('tryRules').onclick=()=>$('playTest').click();
 function snapshot(){
- return {items:layers.map(l=>({...l})),selected,routeLength,layout:$('testLayout').value,placed:$('usePlacedCoins').checked,wheelArtwork}
+ return {generator:randomSettings(),items:layers.map(l=>({...l})),selected,routeLength,layout:$('testLayout').value,placed:$('usePlacedCoins').checked,wheelArtwork}
 }
 function historyButtons(){
  $('undoLayout').disabled=!past.length;$('redoLayout').disabled=!future.length
@@ -341,7 +341,7 @@ function rememberLayout(){
  past.push(snapshot());if(past.length>35)past.shift();future.length=0;historyButtons()
 }
 function rewind(from,to){
- if(!from.length)return;to.push(snapshot());const state=from.pop();
+ if(!from.length)return;to.push(snapshot());const state=from.pop();restoreGenerator(state.generator);
  layers.splice(0,layers.length,...state.items);selected=state.selected;
  $('levelLength').value=routeLength=state.routeLength;wheelArtwork=state.wheelArtwork;
  $('testLayout').value=state.layout;$('usePlacedCoins').checked=state.placed;
@@ -461,3 +461,142 @@ $('allItems').onchange=async e=>{
   message('Updated all three collectible images.')
  }catch(err){message(err.message)}
 };
+
+
+// Random route builder. All variation comes from the seed, never the layer IDs.
+const randomGroups={
+ 'Platform variety':{shapes:'Mixed shapes',reverseSpin:'Reverse spin',flat:'Flat ledges',wagon:'Wagon wheels',ice:'Ice wheels',pulse:'Pulsing wheels',reverse:'Reversing wheels',crumble:'Crumble ledges',prize:'Prize wheels',springboard:'Springboards',auto:'Auto launch'},
+ 'Collectibles & boosts':{coins:'Collectible trails',shield:'Shields',heart:'Extra lives',gem:'Gems',magnet:'Magnets',double:'Double pickups',star:'Invincibility'},
+ 'Movement':{trampoline:'Trampolines',mushroom:'Mushrooms',cloud:'Clouds',jelly:'Jelly pads',bumper:'Dash bumpers',drum:'Combo drums',balloon:'Balloons',spiral:'Portal pairs',fastZone:'Fast zones',slowZone:'Slow zones'},
+ 'Obstacles':{enemy:'Enemies',mine:'Mines',spikeBeam:'Spiked beams',swingBeam:'Swinging beams',spikes:'Spikes',emitter:'Launchers'}
+};
+const randomDifficulties=[
+ {name:'Easy',gap:.58,rise:.075,size:.37,spin:.6,density:.18,delay:3},
+ {name:'Normal',gap:.70,rise:.13,size:.32,spin:1,density:.32,delay:2},
+ {name:'Hard',gap:.81,rise:.18,size:.265,spin:1.35,density:.5,delay:1.35},
+ {name:'Expert',gap:.92,rise:.22,size:.22,spin:1.75,density:.7,delay:.95}
+];
+const randomDefault=['coins','shapes','reverseSpin','flat','wagon','shield','trampoline','mine'];
+const featureChecks=[];
+for(const [group,options] of Object.entries(randomGroups)){
+ const section=document.createElement('div'),heading=document.createElement('strong');
+ section.className='featureChoices';heading.textContent=group;section.append(heading);
+ for(const [key,name] of Object.entries(options)){
+  const label=document.createElement('label'),input=document.createElement('input');
+  label.className='check';input.type='checkbox';input.value=key;input.checked=randomDefault.includes(key);
+  input.onchange=randomSummary;featureChecks.push(input);label.append(input,document.createTextNode(name));section.append(label)
+ }
+ $('randomOptions').append(section)
+}
+function randomSettings(){
+ return {seed:$('routeSeed').value.trim(),count:Math.floor(limitInput('randomCount')),difficulty:$('difficulty').selectedIndex,features:featureChecks.filter(e=>e.checked).map(e=>e.value)}
+}
+function restoreGenerator(s){
+ $('randomResult').textContent='';
+ $('routeSeed').value=String(s?.seed??'').slice(0,40);
+ $('difficulty').selectedIndex=randomDifficulties[s?.difficulty]?s.difficulty:1;
+ $('randomCount').value=s?.count||12;
+ for(const e of featureChecks)e.checked=(Array.isArray(s?.features)?s.features:randomDefault).includes(e.value);
+ randomSummary()
+}
+function randomPlan(){
+ const s=randomSettings(),d=randomDifficulties[s.difficulty],has=k=>s.features.includes(k);
+ const kinds=s.features.filter(k=>Object.hasOwn(randomGroups['Platform variety'],k)&&!['shapes','reverseSpin'].includes(k));
+ const events=s.features.filter(k=>!Object.hasOwn(randomGroups['Platform variety'],k)&&k!=='coins');
+ // Reserve an empty gap after every automatic launch.
+ const auto=kinds.filter(k=>k==='auto'||k==='springboard').length;
+ const count=Math.max(s.count,kinds.length+3,events.length+auto+1);
+ return {s,d,has,kinds,events,count}
+}
+function randomSummary(){
+ const {s,d,count}=randomPlan();
+ $('randomSummary').textContent=count+' platforms · '+s.features.length+' features · '+d.spin+'× base spin.'+(count>s.count?' Expanded to fit your choices.':'')+' '+['Wide platforms and gentle slopes.','Moderate gaps and spin.','Smaller targets and steeper climbs.','Long gaps, rapid spin and short delays.'][s.difficulty]
+}
+function seededRandom(seed){
+ let state=2166136261;
+ for(const c of seed)state=Math.imul(state^c.codePointAt(0),16777619);
+ return ()=>{state=(state+0x6D2B79F5)|0;let v=Math.imul(state^(state>>>15),1|state);v^=v+Math.imul(v^(v>>>7),61|v);return ((v^(v>>>14))>>>0)/4294967296}
+}
+function generateRandomRoute(fresh){
+ const {s,d,has,kinds,events,count}=randomPlan();
+ const seed=fresh||!s.seed?crypto.getRandomValues(new Uint32Array(1))[0].toString(36):s.seed;
+ const rand=seededRandom(seed),pick=a=>a[Math.floor(rand()*a.length)];
+ function shuffle(a){
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  return a
+ }
+ const heroes=layers.filter(l=>l.type==='character').map(l=>({...l}));
+ const h=canvas.height,unit=Math.min(h,37000/(count*d.gap*1.15)),ws=[],extras=[];
+ const base=routeWheels()[0],art=wheelArtwork||base?.img||null;
+ const slots=shuffle(Array.from({length:count-3},(_,i)=>i+2));
+ const assigned=new Map(kinds.map((kind,i)=>[slots[i],kind]));
+ const repeats=kinds.filter(k=>!['auto','springboard'].includes(k));
+ const shapes=shuffle(['hexagon','diamond','octagon','ellipse','square','triangle','rectangle']);
+ let id=serial,x=Math.round(unit*.25),lastY=h*.66;
+ function layer(type,name,x,y,size){
+  return {id:++id,type,name,x:Math.round(x),y:Math.round(y),size:Math.round(size),angle:0,opacity:100,locked:false,flip:false,footX:50,footY:100,standOffset:0,img:null}
+ }
+ for(let i=0;i<count;i++){
+  if(i)x+=unit*d.gap*(.9+rand()*.2);
+  const kind=assigned.get(i)||(i>1&&i<count-1&&repeats.length&&rand()<.42?pick(repeats):'wheel');
+  const flat=['flat','auto','springboard','crumble'].includes(kind);
+  const size=unit*d.size*(.9+rand()*.2);
+  const y=i?Math.max(h*.49,Math.min(h*.77,lastY+(rand()*2-1)*d.rise*unit)):lastY;
+  const w=layer('wheel','Platform '+(i+1)+' · '+kind,x,y,size);
+  w.kind=kind;w.img=art;w.thickness=flat?Math.round(size*.29):w.size;
+  w.spin=+(d.spin*(.89+.22*rand())*(has('reverseSpin')&&(i===1||i>1&&rand()<.4)?-1:1)).toFixed(2);
+  w.delayTime=d.delay;w.shape=flat?'rectangle':has('shapes')&&kind==='wheel'?shapes[i%shapes.length]:'';
+  w.tint=pick(['#347984','#834e9f','#ae643b','#2e7981']);ws.push(w);lastY=y
+ }
+ const accessible=shuffle(ws.slice(0,-1).map((w,i)=>i).filter(i=>!['auto','springboard'].includes(ws[i].kind)));
+ const eventAt=new Map(shuffle(events).map((key,i)=>[accessible[i],key]));
+ for(const i of accessible)if(!eventAt.has(i)&&events.length&&rand()<d.density)eventAt.set(i,pick(events));
+ let worth=0;
+ for(let i=0;i<count-1;i++){
+  const a=ws[i],b=ws[i+1],gap=b.x-a.x,key=eventAt.get(i);
+  const arc=t=>rimY(a)*(1-t)+rimY(b)*t-4*trailHeight(a,b)*t*(1-t);
+  function object(type,t,dy,size){
+   const o=layer(type,objectLabels[type],a.x+t*gap,arc(t)+dy*unit,size*unit);
+   extras.push(o);return o
+  }
+  if(key==='spiral'){object(key,.26,0,.112);object(key,.73,0,.112)}
+  else if(key==='enemy'){
+   Object.assign(object(key,1,0,.085),{wheelId:b.id,orbitAngle:-Math.PI/2,footY:90})
+  }else if(key==='emitter'){
+   Object.assign(object(key,.64,.25,.095),{direction:270,speed:unit*(.31+s.difficulty*.08),interval:d.delay})
+  }else if(key==='fastZone'||key==='slowZone'){
+   Object.assign(object(key,.5,.18,.31),{zoneRate:key==='fastZone'?1.35:.65})
+  }else if(key){
+   const beam=key.endsWith('Beam'),hazard=beam||key==='mine'||key==='spikes';
+   object(key,.5,hazard?.135-.035*s.difficulty:0,beam?.21:pads[key]?.116:.083)
+  }
+  if(has('coins')){
+   for(const t of [.2,.4,.6,.8]){
+    if(key==='spiral'&&(t===.2||t===.8))continue;
+    const color=pick(['gold','gold','red','blue']);
+    const coin=layer('coin','Trail '+(i+1)+' · '+color,a.x+gap*t,arc(t),Math.max(12,Math.min(unit*.076,+$('coinSize').value||60)));
+    Object.assign(coin,{autoTrail:true,coinColor:color,img:coinArtwork[color]||defaultCoins[color]||null});
+    worth+=color==='blue'?3:1;extras.push(coin)
+   }
+  }
+ }
+ if(ws.length+heroes.length+extras.length>300)return message('Too many layers. Try fewer platforms.');
+ rememberLayout();
+ for(const hero of heroes){hero.wheelId=ws[0].id;hero.orbitAngle=-Math.PI/2}
+ layers.splice(0,layers.length,...ws,...extras,...heroes);serial=id;selected=ws[0].id;
+ routeLength=Math.max(canvas.width,Math.ceil(ws.at(-1).x+unit*.3));$('levelLength').value=routeLength;
+ $('routeSeed').value=seed;$('randomCount').value=count;$('usePlacedCoins').checked=true;
+ $('routeMap').parentElement.scrollLeft=0;refreshLevel();randomSummary();
+ const goal=limitInput('goal');
+ $('randomResult').textContent=d.name+' · '+count+' platforms · Seed '+seed+(goal>worth?' · Check your collectible goal under Rules. Trail value is '+worth+'.':'');
+ message('Random route ready. Use Undo layout to go back.')
+}
+$('randomCount').oninput=$('difficulty').onchange=randomSummary;
+for(const id of ['randomAll','randomNone','randomDefaults'])$(id).onclick=()=>{
+ for(const e of featureChecks)e.checked=id==='randomAll'||id==='randomDefaults'&&randomDefault.includes(e.value);
+ randomSummary()
+};
+$('randomBuild').onclick=()=>generateRandomRoute(false);
+$('randomReroll').onclick=()=>generateRandomRoute(true);
+$('randomTest').onclick=()=>$('playRoute').click();
+randomSummary();
