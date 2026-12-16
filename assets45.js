@@ -36,7 +36,7 @@ lab.innerHTML=`<style>
 <div class="row45"><select id="labTarget" aria-label="Apply destination"></select><button class="go45" id="labApply">Apply asset</button></div>
 <output id="labStatus" role="status"></output></div>
 <div><div class="row45"><b>Asset library</b><button type="button" id="gallery46">Screenshots</button><select id="labFilter"><option value="">All collections</option><option>Saved</option></select></div>
-<p>White Cows Can Jump cutouts come from the supplied screenshot. Other sets are original designs. Open a game title for reference screenshots.</p>
+<p>Screenshot cutouts appear first. Repaired wheels use reflected pixels where the original was obscured. Original designs are marked separately.</p>
 <div id="labGrid"></div></div></div>`;
 document.body.append(lab);
 const cv=$('labCanvas'),ctx=cv.getContext('2d',{willReadFrequently:true}),status=t=>$('labStatus').textContent=t;
@@ -147,9 +147,13 @@ cv.onpointerup=cv.onpointercancel=e=>{
  drag=null;controls()
 };
 $('labPNG').onclick=()=>{const a=document.createElement('a');a.href=cv.toDataURL();a.download=($('labName').value||'asset')+'.png';a.click()};
-const sets=[
+const sets=[['Angry Alien Creeps / Mega Sonic Jump','c7'],
  ['White Cows Can Jump','u25'],['Angry King','ad3','#ea5142','Crown'],['Kingdom Prince','c1','#b579e9','Crystal'],['Mr.Ninja','J38','#5b80bb','Moon'],['Minion Jump','c2','#f6bc36','Bolt'],['Bunny Spin','J124','#ef789e','Flower'],['Donut King','p2','#f488b7','Candy'],['Bubble Wheel','J113','#26b4c5','Bubble'],['Le Sausage Chef','J114','#61b34d','Leaf']];
 const library=[];
+for(const item of window.archiveCutouts||[]){
+ const group=sets.find(pair=>pair[1]===item.id)[0];
+ library.push({...item,group})
+}
 function addTile(group,name,c){library.push({group,name,url:c.toDataURL()})}
 function original(color,icon,kind){
  const c=document.createElement('canvas');c.width=c.height=192;
@@ -178,7 +182,7 @@ function original(color,icon,kind){
 }
 for(const [group,,color,icon] of sets){
  $('labFilter').add(new Option(group,group));
- if(color)[icon+' wheel',icon,icon+' ledge'].forEach((name,i)=>addTile(group,name,original(color,icon,i)))
+ if(color)[icon+' wheel',icon,icon+' ledge'].forEach((name,i)=>addTile(group,'Original · '+name,original(color,icon,i)))
 }
 const screen=new Image();
 screen.onload=()=>{
@@ -205,7 +209,7 @@ function save(list){
  catch{status('Browser storage full or blocked. Download a PNG instead.');return false}
 }
 let browsing=false;
-const shots={"c1": ["644291766_0", "644291766_1", "644469250_1"], "c2": ["p5-52", "p5-53"], "u25": ["J50-2", "J50-0", "J50-1", "J50-3", "J50-4", "J50-5", "J50-6", "J50-7", "J50-8", "J50-9", "wccj-gameplay", "wccj-menu", "wccj-levels"], "p2": ["683804090_1", "683804090_2", "683804090_0"], "ad3": ["J27-2", "J27-0", "J27-1", "J27-3", "J27-4", "J27-5", "J27-6", "J27-7", "ad3_angry_2", "ad3_angry_5", "ad3_angry_6", "ad3_angry_1", "ad3_angry_3", "ad3_angry_4"], "J38": ["J38-0", "J38-1", "J38-2", "J38-3", "J38-4"], "J113": ["J113-0", "J113-1", "J113-2", "J113-3", "J113-4"], "J114": ["J114-v39-0", "J114-v39-1", "J114-v39-2"], "J124": ["J124-v39-0", "J124-v39-1", "J124-v39-2"]};
+const shots={"c7":["p10-4", "918626378_0", "918606391_1"],"c1": ["644291766_0", "644291766_1", "644469250_1"], "c2": ["p5-52", "p5-53"], "u25": ["J50-2", "J50-0", "J50-1", "J50-3", "J50-4", "J50-5", "J50-6", "J50-7", "J50-8", "J50-9", "wccj-gameplay", "wccj-menu", "wccj-levels"], "p2": ["683804090_1", "683804090_2", "683804090_0"], "ad3": ["J27-2", "J27-0", "J27-1", "J27-3", "J27-4", "J27-5", "J27-6", "J27-7", "ad3_angry_2", "ad3_angry_5", "ad3_angry_6", "ad3_angry_1", "ad3_angry_3", "ad3_angry_4"], "J38": ["J38-0", "J38-1", "J38-2", "J38-3", "J38-4"], "J113": ["J113-0", "J113-1", "J113-2", "J113-3", "J113-4"], "J114": ["J114-v39-0", "J114-v39-1", "J114-v39-2"], "J124": ["J124-v39-0", "J124-v39-1", "J124-v39-2"]};
 const viewer=document.createElement('dialog');
 viewer.style.cssText='max-width:94vw;background:#142439;color:white;border:1px solid #587697;border-radius:14px;padding:12px';
 viewer.innerHTML='<div class="row45"><button id="prev46">Previous</button><span id="label46"></span><button id="next46">Next</button><button id="close46">Close</button></div><img id="shot46" style="display:block;max-width:86vw;max-height:76vh;margin:auto;object-fit:contain">';
