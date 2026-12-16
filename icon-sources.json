@@ -1736,11 +1736,6 @@
     "url": "https://www.4gamer.net/games/155/G015531/screenshot_3.jpg",
     "id": "423513095"
   },
-  "J37": {
-    "path": "icons/J37.webp",
-    "url": "https://is1-ssl.mzstatic.com/image/thumb/Purple/v4/d8/c0/2e/d8c02e9e-6a21-7261-42e4-3e921446e986/mzl.wnmhdanr.png/256x256bb.png",
-    "id": "532563166"
-  },
   "J36": {
     "path": "icons/J36.webp",
     "url": "https://is1-ssl.mzstatic.com/image/thumb/Purple111/v4/e8/83/fc/e883fc45-72d9-e1d2-03ea-2ff58d60a07c/pr_source.png/256x256bb.png",
@@ -1752,13 +1747,25 @@
     "id": "com.plunger.jack.sewers"
   },
   "u25": {
-    "path": "icons/white-cows-can-jump.webp",
-    "source": "Contributed listing capture"
+    "path": "icons/J50.webp",
+    "url": "https://is1-ssl.mzstatic.com/image/thumb/Purple/v4/63/ef/7c/63ef7c56-4ec9-f442-78ce-bc83cc185dde/mzl.nsptnfnk.png/512x512bb.png",
+    "id": "705522135",
+    "contributedIcon": "icons/white-cows-can-jump.webp"
   },
   "u26": {
     "path": "icons/scribble-jump.webp",
     "source": "Contributed Apple icon",
     "url": "https://app.sensortower.com/overview/673287899",
     "id": "673287899"
+  },
+  "J56": {
+    "path": "icons/J56.webp",
+    "url": "https://lh3.ggpht.com/Pt1LTF5vwweczH8U2oUh7poQdRwnBYvu0M0WdHeEheK8Mg10Qpt6_qD5CF1FbM4nqOg=s150",
+    "id": "com.goldstar.dragonboy"
+  },
+  "J58": {
+    "path": "icons/J58.webp",
+    "url": "https://lh3.googleusercontent.com/j5Uome-_GLqJYxWnEOUtIdaBx7gdEvjyqInJ4WctWFparaIvUtAwGNHmKHUdvMeB8oo=s150",
+    "id": "com.leapfrog.dragon"
   }
 }
