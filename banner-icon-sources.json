@@ -1,0 +1,1272 @@
+[
+  {
+    "code": "c1",
+    "name": "Kingdom Prince",
+    "icon": "icons/c1.webp"
+  },
+  {
+    "code": "c2",
+    "name": "Minion Jump",
+    "icon": "icons/c2.webp"
+  },
+  {
+    "code": "c3",
+    "name": "SuperKing",
+    "icon": "icons/c3.webp"
+  },
+  {
+    "code": "c4",
+    "name": "Kingdom Prince-A Free Game",
+    "icon": "icons/c4.webp"
+  },
+  {
+    "code": "c5",
+    "name": "Panda Bounce",
+    "icon": "icons/c5.webp"
+  },
+  {
+    "code": "c6",
+    "name": "Run Santa Run",
+    "icon": "icons/c6.webp"
+  },
+  {
+    "code": "c7",
+    "name": "Angry Alien Creeps Jump Fever",
+    "icon": "icons/c7.webp"
+  },
+  {
+    "code": "c8",
+    "name": "Stick-Man Doodle Bounce",
+    "icon": "icons/c8.webp"
+  },
+  {
+    "code": "c9",
+    "name": "Scary Bear Jump in Fear Forest",
+    "icon": "icons/c9.webp"
+  },
+  {
+    "code": "c10",
+    "name": "A Zombie Kid Quest",
+    "icon": "icons/c10.webp"
+  },
+  {
+    "code": "c11",
+    "name": "King Chimp / Jumping Monkey",
+    "icon": "icons/c11.webp"
+  },
+  {
+    "code": "c12",
+    "name": "Baby Bengal Tiger / Baby Tiger Tigs",
+    "icon": "icons/c12.webp"
+  },
+  {
+    "code": "c13",
+    "name": "Baby Pegasus / A Little Magic Unicorn",
+    "icon": "icons/c13.webp"
+  },
+  {
+    "code": "c14",
+    "name": "A Haystack Jump",
+    "icon": "icons/c14.webp"
+  },
+  {
+    "code": "c15",
+    "name": "Clumsy Frog Jump Challenge",
+    "icon": "icons/c15.webp"
+  },
+  {
+    "code": "c16",
+    "name": "Almighty Hero Jumping Challenge Pro",
+    "icon": "icons/c16.webp"
+  },
+  {
+    "code": "c17",
+    "name": "Super Octopus Racing Challenge Pro",
+    "icon": "icons/c17.webp"
+  },
+  {
+    "code": "c18",
+    "name": "Mega Bird Air Jumping Race Pro",
+    "icon": "icons/c18.webp"
+  },
+  {
+    "code": "c19",
+    "name": "Air Plane Sky Race Adventure",
+    "icon": "icons/c19.webp"
+  },
+  {
+    "code": "c20",
+    "name": "Robot Jetpack Racer",
+    "icon": "icons/c20.webp"
+  },
+  {
+    "code": "c21",
+    "name": "Crazy Monster Sky Jump Saga",
+    "icon": "icons/c21.webp"
+  },
+  {
+    "code": "c22",
+    "name": "A Jelly Jump Bounce Story",
+    "icon": "icons/c22.webp"
+  },
+  {
+    "code": "c23",
+    "name": "Happy Ice Cream Jump Story",
+    "icon": "icons/c23.webp"
+  },
+  {
+    "code": "c24",
+    "name": "Dino Baby Jump Story",
+    "icon": "icons/c24.webp"
+  },
+  {
+    "code": "c25",
+    "name": "Mermaid Jump World",
+    "icon": "icons/c25.webp"
+  },
+  {
+    "code": "c26",
+    "name": "Fright Bear Jump!",
+    "icon": "icons/c26.webp"
+  },
+  {
+    "code": "c27",
+    "name": "Farting Poo Jump Story",
+    "icon": "icons/c27.webp"
+  },
+  {
+    "code": "c28",
+    "name": "A Pony Princess Bounce Story HD",
+    "icon": "icons/c28.webp"
+  },
+  {
+    "code": "c29",
+    "name": "Princess Story - Bounce or Fall Pro",
+    "icon": "icons/c29.webp"
+  },
+  {
+    "code": "c30",
+    "name": "Baby Kitty Cat Jump",
+    "icon": "icons/c30.webp"
+  },
+  {
+    "code": "c31",
+    "name": "A Cute Fairy Princess Jump FREE",
+    "icon": "icons/c31.webp"
+  },
+  {
+    "code": "c32",
+    "name": "Story of Fairy Princess",
+    "icon": "icons/c32.webp"
+  },
+  {
+    "code": "c33",
+    "name": "A Toy Minion Jump Story - Phillip Kung",
+    "icon": "icons/c33.webp"
+  },
+  {
+    "code": "s1",
+    "name": "Agent Tiny: Minion Impossible",
+    "icon": "icons/s1.webp"
+  },
+  {
+    "code": "s2",
+    "name": "Bouncing Slime Booger Jump!",
+    "icon": "icons/s2.webp"
+  },
+  {
+    "code": "s3",
+    "name": "Alley Cat Junkyard Jump Escape!",
+    "icon": "icons/s3.webp"
+  },
+  {
+    "code": "s4",
+    "name": "Circus Elephant Jump Playhouse",
+    "icon": "icons/s4.webp"
+  },
+  {
+    "code": "s5",
+    "name": "A Dragon Prince",
+    "icon": "icons/s5.webp"
+  },
+  {
+    "code": "s6",
+    "name": "Princess Adventure",
+    "icon": "icons/s6.webp"
+  },
+  {
+    "code": "s7",
+    "name": "Jewel Fairy Story / Princess Moira",
+    "icon": "icons/s7.webp"
+  },
+  {
+    "code": "s8",
+    "name": "A Pirate Prince",
+    "icon": "icons/s8.webp"
+  },
+  {
+    "code": "s9",
+    "name": "Jumping Hobbit Thief Adventure",
+    "icon": "icons/s9.webp"
+  },
+  {
+    "code": "s10",
+    "name": "Hobbit Escape",
+    "icon": "icons/s10.webp"
+  },
+  {
+    "code": "s11",
+    "name": "Where\u2019s My Gold: Time for Hobbit Adventure",
+    "icon": "icons/s11.webp"
+  },
+  {
+    "code": "s12",
+    "name": "Dragons Leap",
+    "icon": "icons/s12.webp"
+  },
+  {
+    "code": "s13",
+    "name": "Hercules",
+    "icon": "icons/s13.webp"
+  },
+  {
+    "code": "s14",
+    "name": "Wondercorn",
+    "icon": "icons/s14.webp"
+  },
+  {
+    "code": "s15",
+    "name": "Clock Tower Mouse Escape",
+    "icon": "icons/s15.webp"
+  },
+  {
+    "code": "s16",
+    "name": "Carnival Crusade",
+    "icon": "icons/s16.webp"
+  },
+  {
+    "code": "s17",
+    "name": "Jungle George",
+    "icon": "icons/s17.webp"
+  },
+  {
+    "code": "s18",
+    "name": "King Louis\u2019s Adventure",
+    "icon": "icons/s18.webp"
+  },
+  {
+    "code": "s19",
+    "name": "Super Ninja Turtle",
+    "icon": "icons/s19.webp"
+  },
+  {
+    "code": "s20",
+    "name": "The Amazing Spiderboy",
+    "icon": "icons/s20.webp"
+  },
+  {
+    "code": "s21",
+    "name": "Ninja Jump: Samurai Adventure Story Run",
+    "icon": "icons/s21.webp"
+  },
+  {
+    "code": "s22",
+    "name": "Ninja Escape",
+    "icon": "icons/s22.webp"
+  },
+  {
+    "code": "s23",
+    "name": "A Shadow Ninja Fight",
+    "icon": "icons/s23.webp"
+  },
+  {
+    "code": "s24",
+    "name": "Clumsy Ninja Jump",
+    "icon": "icons/s24.webp"
+  },
+  {
+    "code": "s25",
+    "name": "Princess Flowers Candy Jump",
+    "icon": "icons/s25.webp"
+  },
+  {
+    "code": "s26",
+    "name": "Ninja Candy Town",
+    "icon": "icons/s26.webp"
+  },
+  {
+    "code": "s27",
+    "name": "Sweet Madness",
+    "icon": "icons/s27.webp"
+  },
+  {
+    "code": "s28",
+    "name": "A Adventure In Candy Dreams",
+    "icon": "icons/s28.webp"
+  },
+  {
+    "code": "s29",
+    "name": "Hip Hop Frog Jump",
+    "icon": "icons/s29.webp"
+  },
+  {
+    "code": "s30",
+    "name": "The Lonely Frog",
+    "icon": "icons/s30.webp"
+  },
+  {
+    "code": "s31",
+    "name": "Fat Jumpy Frog Adventure",
+    "icon": "icons/s31.webp"
+  },
+  {
+    "code": "s32",
+    "name": "Bacon Jump!",
+    "icon": "icons/s32.webp"
+  },
+  {
+    "code": "s33",
+    "name": "Banana Willie",
+    "icon": "icons/s33.webp"
+  },
+  {
+    "code": "s34",
+    "name": "Roo\u2019s Quest",
+    "icon": "icons/s34.webp"
+  },
+  {
+    "code": "s35",
+    "name": "A Dogs Life",
+    "icon": "icons/s35.webp"
+  },
+  {
+    "code": "s36",
+    "name": "Arcade Panda Wheel Jump",
+    "icon": "icons/s36.webp"
+  },
+  {
+    "code": "s37",
+    "name": "A Puppy Dog Hop Cannon Blast",
+    "icon": "icons/s37.webp"
+  },
+  {
+    "code": "s38",
+    "name": "A Cute Kitten Jump Adventure Game",
+    "icon": "icons/s38.webp"
+  },
+  {
+    "code": "s39",
+    "name": "A Super Ninja Cannon Jumping Wheels Adventure",
+    "icon": "icons/s39.webp"
+  },
+  {
+    "code": "s40",
+    "name": "Roll & Roll",
+    "icon": "icons/s40.webp"
+  },
+  {
+    "code": "s41",
+    "name": "Call of the Zombies / Night of the Living Dead",
+    "icon": "icons/s41.webp"
+  },
+  {
+    "code": "s42",
+    "name": "Zombie Jumping Wheels of Death",
+    "icon": "icons/s42.webp"
+  },
+  {
+    "code": "s43",
+    "name": "Skeleton Hero Rush",
+    "icon": "icons/s43.webp"
+  },
+  {
+    "code": "s44",
+    "name": "Frankie, the Zombie",
+    "icon": "icons/s44.webp"
+  },
+  {
+    "code": "s45",
+    "name": "2013 Happy Thin Man Adventure",
+    "icon": "icons/s45.webp"
+  },
+  {
+    "code": "s46",
+    "name": "Santa Claus \u2013 Xmas Adventure",
+    "icon": "icons/s46.webp"
+  },
+  {
+    "code": "s47",
+    "name": "Tropical Island Savage",
+    "icon": "icons/s47.webp"
+  },
+  {
+    "code": "s48",
+    "name": "Furious Runner",
+    "icon": "icons/s48.webp"
+  },
+  {
+    "code": "s49",
+    "name": "The Lost Pirate in the Caribbean Island",
+    "icon": "icons/s49.webp"
+  },
+  {
+    "code": "s50",
+    "name": "Pirate Trips",
+    "icon": "icons/s50.webp"
+  },
+  {
+    "code": "s51",
+    "name": "Ghost Trips",
+    "icon": "icons/s51.webp"
+  },
+  {
+    "code": "s52",
+    "name": "Copa Adventure",
+    "icon": "icons/s52.webp"
+  },
+  {
+    "code": "s53",
+    "name": "Astro Jumper",
+    "icon": "icons/s53.webp"
+  },
+  {
+    "code": "s54",
+    "name": "Akihabara Jump",
+    "icon": "icons/s54.webp"
+  },
+  {
+    "code": "s55",
+    "name": "Barberry",
+    "icon": "icons/s55.webp"
+  },
+  {
+    "code": "s56",
+    "name": "Jump, Dragon! Jump!",
+    "icon": "icons/s56.webp"
+  },
+  {
+    "code": "s57",
+    "name": "A Basketball Flash",
+    "icon": "icons/s57.webp"
+  },
+  {
+    "code": "s58",
+    "name": "A Linebacker Insane Obstacle Course",
+    "icon": "icons/s58.webp"
+  },
+  {
+    "code": "s59",
+    "name": "Amazon Jungle Monkey / Chines Jungle Gorilla",
+    "icon": "icons/s59.webp"
+  },
+  {
+    "code": "s60",
+    "name": "Cute Fire Dragon",
+    "icon": "icons/s60.webp"
+  },
+  {
+    "code": "s61",
+    "name": "Greedy King Runner",
+    "icon": "icons/s61.webp"
+  },
+  {
+    "code": "s62",
+    "name": "Desert Island Escape Runner",
+    "icon": "icons/s62.webp"
+  },
+  {
+    "code": "s63",
+    "name": "Ninja Fighter Run",
+    "icon": "icons/s63.webp"
+  },
+  {
+    "code": "s64",
+    "name": "Puppy Escape",
+    "icon": "icons/s64.webp"
+  },
+  {
+    "code": "s65",
+    "name": "Surf Rider",
+    "icon": "icons/s65.webp"
+  },
+  {
+    "code": "s66",
+    "name": "Underwater Escape",
+    "icon": "icons/s66.webp"
+  },
+  {
+    "code": "s67",
+    "name": "Ski Rider Extreme",
+    "icon": "icons/s67.webp"
+  },
+  {
+    "code": "s68",
+    "name": "Volcano Escape",
+    "icon": "icons/s68.webp"
+  },
+  {
+    "code": "s69",
+    "name": "City Street Runner",
+    "icon": "icons/s69.webp"
+  },
+  {
+    "code": "s70",
+    "name": "Football Runner",
+    "icon": "icons/s70.webp"
+  },
+  {
+    "code": "s71",
+    "name": "Jungle Run",
+    "icon": "icons/s71.webp"
+  },
+  {
+    "code": "s72",
+    "name": "Space Escape",
+    "icon": "icons/s72.webp"
+  },
+  {
+    "code": "s73",
+    "name": "Awesome One Tail Fox Jumper / Flying Fox Race",
+    "icon": "icons/s73.webp"
+  },
+  {
+    "code": "s74",
+    "name": "Cute Magical Flying Pig Race",
+    "icon": "icons/s74.webp"
+  },
+  {
+    "code": "s75",
+    "name": "Turbo Penguin / Funky Penguin",
+    "icon": "icons/s75.webp"
+  },
+  {
+    "code": "s76",
+    "name": "Adventure of Jumping Monkey / Clumsy Monkey",
+    "icon": "icons/s76.webp"
+  },
+  {
+    "code": "s77",
+    "name": "Dragon Dungeon Jumping Quest",
+    "icon": "icons/s77.webp"
+  },
+  {
+    "code": "s78",
+    "name": "The Black Stickman / Amazing Shadow Stickman",
+    "icon": "icons/s78.webp"
+  },
+  {
+    "code": "s79",
+    "name": "Run Johnny Thief Run / Amazing Thief Jumping Race",
+    "icon": "icons/s79.webp"
+  },
+  {
+    "code": "s80",
+    "name": "Ultimate Ninja / Air Ninja",
+    "icon": "icons/s80.webp"
+  },
+  {
+    "code": "s81",
+    "name": "Amazing Space Asteroid Jumper",
+    "icon": "icons/s81.webp"
+  },
+  {
+    "code": "s82",
+    "name": "Crazy Alien Galaxy Jumper Madness",
+    "icon": "icons/s82.webp"
+  },
+  {
+    "code": "s83",
+    "name": "Generation X Car / Extreme Car Survivor",
+    "icon": "icons/s83.webp"
+  },
+  {
+    "code": "s84",
+    "name": "Magical Unicorn / Unicorn Fantasy Racing",
+    "icon": "icons/s84.webp"
+  },
+  {
+    "code": "s85",
+    "name": "Zombie Spin",
+    "icon": "icons/s85.webp"
+  },
+  {
+    "code": "s86",
+    "name": "Racing Penguin Escape / Penguin Escape Racing",
+    "icon": "icons/s86.webp"
+  },
+  {
+    "code": "s87",
+    "name": "The Jumping Alex",
+    "icon": "icons/s87.webp"
+  },
+  {
+    "code": "s88",
+    "name": "Jumping Monkey: A Jungle Wheel Hopping Adventure",
+    "icon": "icons/s88.webp"
+  },
+  {
+    "code": "s89",
+    "name": "Mega Sonic Jump",
+    "icon": "icons/s89.webp"
+  },
+  {
+    "code": "s90",
+    "name": "Crazy Frog Jumper Returns",
+    "icon": "icons/s90.webp"
+  },
+  {
+    "code": "s91",
+    "name": "Super Hero Extreme Jumper Showdown",
+    "icon": "icons/s91.webp"
+  },
+  {
+    "code": "s92",
+    "name": "Funky Octopus Water Jump Madness",
+    "icon": "icons/s92.webp"
+  },
+  {
+    "code": "s93",
+    "name": "Turbo Bird Sky Racing Mania",
+    "icon": "icons/s93.webp"
+  },
+  {
+    "code": "s94",
+    "name": "Bouncing AeroPlane Racing Madness",
+    "icon": "icons/s94.webp"
+  },
+  {
+    "code": "s95",
+    "name": "Epic Monster Flying Madness",
+    "icon": "icons/s95.webp"
+  },
+  {
+    "code": "n1",
+    "name": "Hamster Hero Adventure",
+    "icon": "icons/n1.webp"
+  },
+  {
+    "code": "n2",
+    "name": "Adventurambo",
+    "icon": "icons/n2.webp"
+  },
+  {
+    "code": "n3",
+    "name": "A Zombie Epic Adventure",
+    "icon": "icons/n3.webp"
+  },
+  {
+    "code": "n4",
+    "name": "Santa Around the World Holiday Puzzle Adventure",
+    "icon": "icons/n4.webp"
+  },
+  {
+    "code": "n5",
+    "name": "Fruit Roll Fly",
+    "icon": "icons/n5.webp"
+  },
+  {
+    "code": "n6",
+    "name": "Alpha Mole Aztec Emerald Gold Blitz",
+    "icon": "icons/n6.webp"
+  },
+  {
+    "code": "n7",
+    "name": "Panda Escape \u2013 Find Kiki\u2019s Bamboo Forest",
+    "icon": "icons/n7.webp"
+  },
+  {
+    "code": "n8",
+    "name": "Pet Doggie Fun Zone: Play Time",
+    "icon": "icons/n8.webp"
+  },
+  {
+    "code": "n9",
+    "name": "Agile Monkey Trick Wheel",
+    "icon": "icons/n9.webp"
+  },
+  {
+    "code": "n10",
+    "name": "Dracula\u2019s Illusion",
+    "icon": "icons/n10.webp"
+  },
+  {
+    "code": "n11",
+    "name": "Kingdom Knight Story",
+    "icon": "icons/n11.webp"
+  },
+  {
+    "code": "n12",
+    "name": "Sweet Candy Fat Boy Adventure",
+    "icon": "icons/n12.webp"
+  },
+  {
+    "code": "n13",
+    "name": "Mermaid Magical Jump",
+    "icon": "icons/n13.webp"
+  },
+  {
+    "code": "n14",
+    "name": "Dinosaur Jump Jurassic Island Hunter",
+    "icon": "icons/n14.webp"
+  },
+  {
+    "code": "n15",
+    "name": "Night Before Christmas \u2013 Santa\u2019s Present Jump",
+    "icon": "icons/n15.webp"
+  },
+  {
+    "code": "n16",
+    "name": "A Pirate Jumping Diamond Chase",
+    "icon": "icons/n16.webp"
+  },
+  {
+    "code": "n17",
+    "name": "A Penguin Candy Raid",
+    "icon": "icons/n17.webp"
+  },
+  {
+    "code": "n18",
+    "name": "Amazing Little Ninjumper PAID",
+    "icon": "icons/n18.webp"
+  },
+  {
+    "code": "n19",
+    "name": "Money Pig World",
+    "icon": "icons/n19.webp"
+  },
+  {
+    "code": "n20",
+    "name": "Planet of the Monkeys",
+    "icon": "icons/n20.webp"
+  },
+  {
+    "code": "n21",
+    "name": "Witch Halo",
+    "icon": "icons/n21.webp"
+  },
+  {
+    "code": "n22",
+    "name": "A Magical Christmas",
+    "icon": "icons/n22.webp"
+  },
+  {
+    "code": "n23",
+    "name": "Amazing Ninja Runner: Escape Through the Wheel",
+    "icon": "icons/n23.webp"
+  },
+  {
+    "code": "n24",
+    "name": "Santa Go Round",
+    "icon": "icons/n24.webp"
+  },
+  {
+    "code": "n25",
+    "name": "Astronaut Planet Roller",
+    "icon": "icons/n25.webp"
+  },
+  {
+    "code": "n26",
+    "name": "Goo Slimy Slime \u2013 Jumping trip",
+    "icon": "icons/n26.webp"
+  },
+  {
+    "code": "n27",
+    "name": "Baby Cat",
+    "icon": "icons/n27.webp"
+  },
+  {
+    "code": "n28",
+    "name": "Baby Cat Christmas Edition",
+    "icon": "icons/n28.webp"
+  },
+  {
+    "code": "n29",
+    "name": "Amazing Clumsy Cat",
+    "icon": "icons/n29.webp"
+  },
+  {
+    "code": "n30",
+    "name": "Agile Puma Cat",
+    "icon": "icons/n30.webp"
+  },
+  {
+    "code": "n31",
+    "name": "Little Hamster \u2013 Rolling around wheels",
+    "icon": "icons/n31.webp"
+  },
+  {
+    "code": "n32",
+    "name": "Banana Barrel Arcade Hero Time",
+    "icon": "icons/n32.webp"
+  },
+  {
+    "code": "n33",
+    "name": "Pretty Princess Kingdom Race / Amazing Princess Castle Escape",
+    "icon": "icons/n33.webp"
+  },
+  {
+    "code": "n34",
+    "name": "Monkey Jumping Fun",
+    "icon": "icons/n34.webp"
+  },
+  {
+    "code": "n35",
+    "name": "Jumping Blaze",
+    "icon": "icons/n35.webp"
+  },
+  {
+    "code": "u1",
+    "name": "Ninja Kingdom",
+    "icon": "icons/u1.webp"
+  },
+  {
+    "code": "u2",
+    "name": "Dragon Eyes Ninja",
+    "icon": "icons/u2.webp"
+  },
+  {
+    "code": "u3",
+    "name": "Football Frenzy",
+    "icon": "icons/u3.webp"
+  },
+  {
+    "code": "u4",
+    "name": "Tiny Ape Jungle Adventure",
+    "icon": "icons/u4.webp"
+  },
+  {
+    "code": "u5",
+    "name": "Kim Candy Beyond Gravity Mission",
+    "icon": "icons/u5.webp"
+  },
+  {
+    "code": "u6",
+    "name": "Monkey Banana Flight",
+    "icon": "icons/u6.webp"
+  },
+  {
+    "code": "u7",
+    "name": "Jumper Mechanic",
+    "icon": "icons/u7.webp"
+  },
+  {
+    "code": "u8",
+    "name": "Awesome Hero Boy",
+    "icon": "icons/u8.webp"
+  },
+  {
+    "code": "u9",
+    "name": "Ant on a Fruit Wheel",
+    "icon": "icons/u9.webp"
+  },
+  {
+    "code": "u10",
+    "name": "Pooh Jump \u2013 Make the Bear Fly",
+    "icon": "icons/u10.webp"
+  },
+  {
+    "code": "u11",
+    "name": "Tweety Jump \u2013 No Wings Allowed",
+    "icon": "icons/u11.webp"
+  },
+  {
+    "code": "u12",
+    "name": "Death\u2019s Apprentice",
+    "icon": "icons/u12.webp"
+  },
+  {
+    "code": "u13",
+    "name": "Underwater Escape \u2013 Dark Seas Adventure",
+    "icon": "icons/u13.webp"
+  },
+  {
+    "code": "u14",
+    "name": "Candy Monkey Circus",
+    "icon": "icons/u14.webp"
+  },
+  {
+    "code": "u15",
+    "name": "Froggy Super Adventure Jumper",
+    "icon": "icons/u15.webp"
+  },
+  {
+    "code": "u16",
+    "name": "Snowman on Christmas Night",
+    "icon": "icons/u16.webp"
+  },
+  {
+    "code": "u17",
+    "name": "Dark Forest Escape",
+    "icon": "icons/u17.webp"
+  },
+  {
+    "code": "u18",
+    "name": "Awesome Flying Ninja Boy",
+    "icon": "icons/u18.webp"
+  },
+  {
+    "code": "u19",
+    "name": "Crazy Jumping Dragon Adventure",
+    "icon": "icons/u19.webp"
+  },
+  {
+    "code": "u20",
+    "name": "King\u2019s Quest \u2013 Catapult Empire",
+    "icon": "icons/u20.webp"
+  },
+  {
+    "code": "u21",
+    "name": "iJumpJump",
+    "icon": "icons/u21.webp"
+  },
+  {
+    "code": "u22",
+    "name": "Bonzo the Snowboarding Turtle",
+    "icon": "icons/u22.webp"
+  },
+  {
+    "code": "u23",
+    "name": "Top Pirate / Best Pirate Rush",
+    "icon": "icons/u23.webp"
+  },
+  {
+    "code": "u24",
+    "name": "Kid Dragon Arcade Game",
+    "icon": "icons/u24.webp"
+  },
+  {
+    "code": "v1",
+    "name": "Little Princess Palace",
+    "icon": "icons/v1.webp"
+  },
+  {
+    "code": "v2",
+    "name": "Santa Jump Snowball Rotation Frenzy",
+    "icon": "icons/v2.webp"
+  },
+  {
+    "code": "v3",
+    "name": "Tiny Goo Planets",
+    "icon": "icons/v3.webp"
+  },
+  {
+    "code": "v4",
+    "name": "Agent Cannon Ball",
+    "icon": "icons/v4.webp"
+  },
+  {
+    "code": "v5",
+    "name": "Hamster Cannonball",
+    "icon": "icons/v5.webp"
+  },
+  {
+    "code": "v6",
+    "name": "A Ninja Kid Quest",
+    "icon": "icons/v6.webp"
+  },
+  {
+    "code": "v7",
+    "name": "The Jumping Dead Free",
+    "icon": "icons/v7.webp"
+  },
+  {
+    "code": "v8",
+    "name": "Mark One",
+    "icon": "icons/v8.webp"
+  },
+  {
+    "code": "v9",
+    "name": "Trolling Lion Jump",
+    "icon": "icons/v9.webp"
+  },
+  {
+    "code": "w1",
+    "name": "Princess Wheels",
+    "icon": "icons/w1.webp"
+  },
+  {
+    "code": "w2",
+    "name": "King Bobo\u2019s Adventure",
+    "icon": "icons/w2.webp"
+  },
+  {
+    "code": "w3",
+    "name": "Super Hero Boy Adventure \u2013 Wheels of Injustice",
+    "icon": "icons/w3.webp"
+  },
+  {
+    "code": "w4",
+    "name": "Unicorn Kitty in Fantasy Land",
+    "icon": "icons/w4.webp"
+  },
+  {
+    "code": "w5",
+    "name": "A Baby Giraffe Jump Adventure",
+    "icon": "icons/w5.webp"
+  },
+  {
+    "code": "w6",
+    "name": "Racing Sheep",
+    "icon": "icons/w6.webp"
+  },
+  {
+    "code": "x1",
+    "name": "My Little Princess",
+    "icon": "icons/x1.webp"
+  },
+  {
+    "code": "x2",
+    "name": "Jumping Pirate",
+    "icon": "icons/x2.webp"
+  },
+  {
+    "code": "x3",
+    "name": "Hamster Jump Hero",
+    "icon": "icons/x3.webp"
+  },
+  {
+    "code": "y1",
+    "name": "Krrish The Space Ninja",
+    "icon": "icons/y1.webp"
+  },
+  {
+    "code": "r1",
+    "name": "Bouncing Monkey",
+    "icon": "icons/r1.webp"
+  },
+  {
+    "code": "r2",
+    "name": "The Great Sheep Escape!",
+    "icon": "icons/r2.webp"
+  },
+  {
+    "code": "r3",
+    "name": "Evil Master Sprocket \u2013 Gear\u2019s Revenge",
+    "icon": "icons/r3.webp"
+  },
+  {
+    "code": "r4",
+    "name": "PHONGO feat. DJ QBert",
+    "icon": "icons/r4.webp"
+  },
+  {
+    "code": "r5",
+    "name": "Tiny Planet Ninja Samurai",
+    "icon": "icons/r5.webp"
+  },
+  {
+    "code": "r6",
+    "name": "Stick Rider",
+    "icon": "icons/r6.webp"
+  },
+  {
+    "code": "r7",
+    "name": "Jumping Monkeys",
+    "icon": "icons/r7.webp"
+  },
+  {
+    "code": "t1",
+    "name": "Samurai Quest",
+    "icon": "icons/t1.webp"
+  },
+  {
+    "code": "t2",
+    "name": "Ninja Kick",
+    "icon": "icons/t2.webp"
+  },
+  {
+    "code": "t3",
+    "name": "The Jumping Bug",
+    "icon": "icons/t3.webp"
+  },
+  {
+    "code": "t4",
+    "name": "Lion Jump",
+    "icon": "icons/t4.webp"
+  },
+  {
+    "code": "t5",
+    "name": "Little Red Running Hood",
+    "icon": "icons/t5.webp"
+  },
+  {
+    "code": "t6",
+    "name": "Bouncy Bunny \u2013 Rabbit Hopping Jump Craze",
+    "icon": "icons/t6.webp"
+  },
+  {
+    "code": "t7",
+    "name": "Beach Battle Pirate Plunder Jump!",
+    "icon": "icons/t7.webp"
+  },
+  {
+    "code": "t8",
+    "name": "A Ninja Jump Blast",
+    "icon": "icons/t8.webp"
+  },
+  {
+    "code": "t9",
+    "name": "Pretty Princess Spin",
+    "icon": "icons/t9.webp"
+  },
+  {
+    "code": "t10",
+    "name": "Angry Alien Laser Blast",
+    "icon": "icons/t10.webp"
+  },
+  {
+    "code": "t11",
+    "name": "Jump Rush",
+    "icon": "icons/t11.webp"
+  },
+  {
+    "code": "h1",
+    "name": "Turkey Escape",
+    "icon": "icons/h1.webp"
+  },
+  {
+    "code": "h2",
+    "name": "Flying Freda",
+    "icon": "icons/h2.webp"
+  },
+  {
+    "code": "h3",
+    "name": "Zombie Factory Escape",
+    "icon": "icons/h3.webp"
+  },
+  {
+    "code": "h4",
+    "name": "Dark World Revolution Run",
+    "icon": "icons/h4.webp"
+  },
+  {
+    "code": "h5",
+    "name": "Fruit Mania Fairy Challenge",
+    "icon": "icons/h5.webp"
+  },
+  {
+    "code": "h6",
+    "name": "Sticky Bird \u2013 The Great Candy Factory Escape",
+    "icon": "icons/h6.webp"
+  },
+  {
+    "code": "h7",
+    "name": "Major Tom",
+    "icon": "icons/h7.webp"
+  },
+  {
+    "code": "h8",
+    "name": "A Skilled Jumping In Space Game \u2013 From Jupiter to Mars",
+    "icon": "icons/h8.webp"
+  },
+  {
+    "code": "j1",
+    "name": "Pirate Jump Adventure",
+    "icon": "icons/j1.webp"
+  },
+  {
+    "code": "j2",
+    "name": "Cyborg Dinosaur \u2013 Jumping with Steel Carnivores",
+    "icon": "icons/j2.webp"
+  },
+  {
+    "code": "j3",
+    "name": "Footie the Football Ball Jumping Adventure",
+    "icon": "icons/j3.webp"
+  },
+  {
+    "code": "k1",
+    "name": "A Little Princess Candy Land Adventures / Super Queen",
+    "icon": "icons/k1.webp"
+  },
+  {
+    "code": "q1",
+    "name": "Stickman Kung Fu Ninja Stunt \u2013 Jump n Fly Seige",
+    "icon": "icons/q1.webp"
+  },
+  {
+    "code": "q2",
+    "name": "A Royal King Catapult \u2013 Battle Kingdoms Quest Rocket",
+    "icon": "icons/q2.webp"
+  },
+  {
+    "code": "q3",
+    "name": "Royal Knight Catapult Legend \u2013 Lords Rush the Castle Kingdom!",
+    "icon": "icons/q3.webp"
+  },
+  {
+    "code": "q4",
+    "name": "King of the Jungle Bounce \u2013 Turbo Boost Gold Collect",
+    "icon": "icons/q4.webp"
+  },
+  {
+    "code": "p1",
+    "name": "Diving Santa\u2019s Christmas Jump",
+    "icon": "icons/p1.webp"
+  },
+  {
+    "code": "p2",
+    "name": "Donut King \u2013 Candy Sugar Jump Adventure",
+    "icon": "icons/p2.webp"
+  },
+  {
+    "code": "p3",
+    "name": "Super Astronaut Launch \u2013 Cool Planet Space Jump Arcade",
+    "icon": "icons/p3.webp"
+  },
+  {
+    "code": "p4",
+    "name": "A Peppermint Penguin Saves Christmas",
+    "icon": "icons/p4.webp"
+  },
+  {
+    "code": "b1",
+    "name": "A Floppy Bunny Fruit Obstacle Arcade Jump",
+    "icon": "icons/b1.webp"
+  },
+  {
+    "code": "b2",
+    "name": "The Cerme Boy Pirate Jumping",
+    "icon": "icons/b2.webp"
+  },
+  {
+    "code": "f1",
+    "name": "Jumping Ninja Physics",
+    "icon": "icons/f1.webp"
+  },
+  {
+    "code": "a1",
+    "name": "Flying Cow!",
+    "icon": "icons/a1.webp"
+  },
+  {
+    "code": "g1",
+    "name": "Space Monster \u2013 Bounce through the Universe from Mars to Jupiter",
+    "icon": "icons/g1.webp"
+  },
+  {
+    "code": "l1",
+    "name": "Astronaut Launch Combo Game \u2013 Drift Mode In Space",
+    "icon": "icons/l1.webp"
+  },
+  {
+    "code": "aa1",
+    "name": "Jupiter Chicks Space Jump PRO \u2013 A Lunar Planet Gravity Team",
+    "icon": "icons/aa1.webp"
+  },
+  {
+    "code": "aa2",
+    "name": "A Candy Rush Adventure Pro \u2013 Race to Ice Cream Kingdom",
+    "icon": "icons/aa2.webp"
+  },
+  {
+    "code": "ab1",
+    "name": "Super Hero Action Man \u2013 Best Fun Adventure Race to the Planets Game",
+    "icon": "icons/ab1.webp"
+  },
+  {
+    "code": "ad3",
+    "name": "Angry King Pro",
+    "icon": "icons/ad3.jpg"
+  }
+]

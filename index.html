@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jump Archive · Kingdom Prince &amp; Minion Jump</title>
+<meta name="description" content="A searchable visual archive of Kingdom Prince and Minion Jump variants, with surviving App Store screenshots, release dates and bundle IDs.">
+<link rel="icon" href="icons/c1.webp"><link rel="stylesheet" href="style.css">
+<script defer src="data.js"></script><script defer src="main.js"></script>
+<link rel="stylesheet" href="ios6.css?v=51">
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" id="home" href="./"><img src="icons/c1.webp" alt="" width="36" height="32">Jump Archive</a>
+<nav><a href="maker.html" style="font-weight:700;font-size:14px">Mockup maker</a><button id="catalog" aria-pressed="true">Catalog</button><button id="saved" aria-pressed="false"><i data-i="save"></i>Saved <span id="savecount">0</span></button></nav>
+<div class="actions"><button type="button" id="info" aria-label="About the archive"><i data-i="info"></i><span>About</span></button>
+<button class="outline" id="export" aria-label="Export current results as CSV"><i data-i="download"></i><span>Export CSV</span></button></div>
+</div></header>
+<main class="wrap">
+<div class="banner"><h1>Kingdom Prince<br><span>&amp; Minion Jump</span></h1>
+<div class="metrics"><span><strong id="num"></strong> title groups</span><b>·</b><span><strong id="ios"></strong> iOS listings</span><b>·</b><span><strong id="androidCount"></strong> Android games</span><b>·</b><span><strong id="numpics"></strong> screenshots</span></div>
+</div>
+<div class="controls">
+<div class="search"><i data-i="search"></i><input id="q" placeholder="Search titles, developers, App Store or bundle IDs" type="search" autocomplete="off" aria-label="Search titles, developers, App Store or bundle IDs"><kbd>/</kbd><button id="clear" aria-label="Clear search" hidden><i data-i="close"></i></button></div>
+<div class="select"><select id="years" aria-label="Release year"><option value="">All years</option></select></div>
+<div class="select"><select id="evidence" aria-label="Evidence type"><option value="">All evidence</option><option value="Fictional concept">Fictional concept</option><option value="Fan game">Fan game</option><option value="Reference">Reference</option><option value="Candidate">Candidate</option><option value="Shared art">Shared art</option><option value="Possible">Possible</option><option value="Listing only">Listing only</option></select></div>
+<div class="select sort"><i data-i="sort"></i><select id="sort" aria-label="Sort games"><option value="">Featured</option><option value="title">Title A–Z</option><option value="old">Oldest first</option><option value="new">Newest first</option><option value="many">Most editions</option></select></div>
+<div class="views" role="group" aria-label="Layout"><button aria-label="Grid view" title="Grid view" aria-pressed="true" id="grid"><i data-i="grid"></i></button><button id="iconsView" aria-label="Home screen icon view" title="Home screen icon view" aria-pressed="false"><i data-i="grid"></i><span class="iconViewLabel">Icons</span></button><button aria-label="List view" title="List view" aria-pressed="false" id="list"><i data-i="list"></i></button></div>
+</div>
+<label class="real-filter"><input type="checkbox" id="realOnly"> Hide fictional concepts and fangames</label>
+<div class="subbar"><div id="filters" role="group" aria-label="Collection"></div><div id="count" aria-live="polite"></div></div>
+<div id="results"></div>
+<div id="empty" hidden><i data-i="search"></i><h2></h2><p></p><button class="primary" id="reset">Clear filters</button></div>
+</main>
+<footer class="wrap"><span>Jump Archive <span class="dot">·</span> Carter Gaming’s illustrated catalog and additional research</span><button id="method">Sources and methods</button></footer>
+<dialog id="modal" aria-labelledby="heading"><div id="content"></div></dialog>
+<div id="toast" aria-live="polite"></div>
+</body></html>
