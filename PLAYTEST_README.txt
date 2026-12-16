@@ -19,3 +19,14 @@ Gameplay Studio update:
 - Level tab: generate/add wheels, horizontally scrollable and draggable route, exact positions, delete objects, import/export standalone level JSON with placed artwork. The level JSON includes layout and images; editor HUD/audio settings are separate.
 - For gameplay objects and placed coins, use Play this level in the Level tab or select Use maker wheel positions in Play test. The original route mode uses the original level layouts.
 - Play-test resolution uses the exact selected canvas size. At normal camera zoom, wheel and hero widths are expressed in actual canvas pixels; changing camera zoom magnifies them. The HUD uses the chosen pixel size, placement and font.
+
+Character sprites
+In Layers, select a character. Its normal image is the standing pose. Upload separate jump and fall images and choose Preview pose for the canvas and PNG export. Clear either image to reuse the standing pose during that part of a jump.
+Play Test uses the first character in the layer list. It switches images as the character rises, descends and lands. Each pose keeps its own aspect ratio at the layer width. Upright air sprites use a bottom-center anchor without the layer tilt. Turn this off to reuse the standing image's anchor and tilt.
+Save level includes the pose images and preview setting. Older levels open with just the standing pose.
+
+Export HTML saves one offline playable game with the selected play-test route, artwork, sounds and HUD. Open the saved HTML in a browser to play. Use Import HTML in Gameplay Studio and choose Open project for editing to restore the project. Opening a project replaces the current composition. Save it first if you need both.
+To reuse a sprite without replacing the composition, select the destination layer before importing. Choose a target and click an image in the picker. Other HTML files support inline base64 PNG, JPEG, WebP and GIF images only. Linked files and game scripts are not imported.
+
+Coin pickup sounds
+Under Items, choose All coins or an individual color. Upload an audio clip, set the pickup volume and press Preview. A color uses its own clip first, then All coins, then the original sound. Restore default clears the selected override. The Play Test tab's Coin sound picker also sets All coins. HTML projects and level JSON preserve the clips and volume.
