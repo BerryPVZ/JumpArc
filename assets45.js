@@ -22,12 +22,30 @@ lab.innerHTML=`<style>
 #labGrid img{width:100%;height:69px;object-fit:contain}
 #labGrid strong{grid-column:1/-1;margin-top:9px;font-size:13px}
 @media(max-width:780px){#labBody{grid-template-columns:100%}#labGrid{max-height:38dvh}.top-actions{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+#resize48{position:relative;outline:2px solid #6cdac9}
+#labStage{padding:17px}
+#resize48 #labCanvas{display:block;width:100%;height:100%;max-height:none}
+.grip48{position:absolute;display:block;width:15px;height:15px;transform:translate(-50%,-50%);border:2px solid #113746;background:#8af4dd;border-radius:4px;touch-action:none}
+#artLab .sizes48 input{width:76px}
+#webGrid,#tray48{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;max-height:37dvh;overflow:auto;font-size:11px}
+#webGrid img,#tray48 img{width:100%;height:88px;object-fit:contain}
+#webGrid button,#tray48 button{display:block;width:100%;padding:3px}
+#webGrid button:hover{outline:2px solid #76e5cc;outline-offset:-2px}
+#artLab #webPane:not([hidden])~#labGrid{max-height:22dvh}
+#searchNote,#attribution48{display:block;font-size:12px;color:#94dacf;overflow-wrap:anywhere;margin:6px 0}
+#artLab #labTarget{flex:1;max-width:70%}
+#artLab [hidden]{display:none!important}
+#artLab #drop48{border:2px dashed #6adbc9;background:#132e3a;color:#a8f5ea;width:100%;padding:17px 8px;font-weight:bold}
+#artLab #drop48.over{background:#245958;border-color:white}
+#tray48:not(:empty){margin:9px 0;max-height:170px}
 </style>
 <div class="row45"><h2>Asset studio</h2><button id="labClose">Close</button></div>
-<form id="labSearch" class="row45"><input type="text" required id="labQuery" placeholder="Search for an image" aria-label="Google Images query"><small>before:2019</small><button>Google Images ↗</button></form>
+<form id="labSearch" class="row45"><input type="text" required id="labQuery" placeholder="Search for an image" aria-label="Google Images query"><small>before:2019</small><button class="go45">Google Images ↗</button></form>
 <div id="labBody"><div>
 <div class="row45"><button id="labUpload">Open image</button><input hidden id="labFile" type="file" accept="image/*"><button id="labLayer">From layer</button><small>Or paste / drop an image</small></div>
-<div id="labStage"><canvas id="labCanvas" width="360" height="240"></canvas></div>
+<div id="labStage"><div id="resize48"><canvas id="labCanvas" width="360" height="240"></canvas></div></div>
+<div class="row45 sizes48"><label>W <input type="number" min="1" max="2048" id="width48"></label><label>H <input type="number" min="1" max="2048" id="height48"></label><button id="reset48">Original size</button></div>
+<small>Drag corners to scale or edges to stretch. Dimensions are in pixels.</small><output id="attribution48"></output>
 <div class="row45"><select id="labTool" aria-label="Edit tool"><option value="wand">Magic wand</option><option value="crop">Crop rectangle</option><option value="erase">Erase brush</option><option value="restore">Restore brush</option></select><button id="labAuto">Remove background</button><button id="labTrim">Trim</button></div>
 <div class="row45"><label id="labLabel" for="labAmount">Tolerance</label><input id="labAmount" type="range" min="1" max="180" value="48"><output id="labValue">48</output></div>
 <small id="labHint"></small>
@@ -35,36 +53,34 @@ lab.innerHTML=`<style>
 <div class="row45"><input id="labName" type="text" maxlength="62" placeholder="Asset name"><button id="labSave">Save locally</button></div>
 <div class="row45"><select id="labTarget" aria-label="Apply destination"></select><button class="go45" id="labApply">Apply asset</button></div>
 <output id="labStatus" role="status"></output></div>
-<div><div class="row45"><b>Asset library</b><button type="button" id="gallery46">Screenshots</button><select id="labFilter"><option value="">All collections</option><option>Saved</option></select></div>
+<div><button id="drop48" type="button">Drop images here, paste, or choose files</button><output id="searchNote"></output><div id="tray48"></div>
+<div class="row45"><button id="importResults">Import images / results HTML</button><input type="file" multiple hidden id="resultFiles" accept="image/*,.html,.htm"><button id="clearTray">Clear tray</button></div>
+<div class="row45"><b>Asset library</b><button type="button" id="gallery46">Screenshots</button><select id="labFilter"><option value="">All collections</option><option>Saved</option></select></div>
 <p>Screenshot cutouts appear first. Repaired wheels use reflected pixels where the original was obscured. Original designs are marked separately.</p>
 <div id="labGrid"></div></div></div>`;
 document.body.append(lab);
 const cv=$('labCanvas'),ctx=cv.getContext('2d',{willReadFrequently:true}),status=t=>$('labStatus').textContent=t;
 let base=null,history=[],future=[],drag=null;
 const snapshot=()=>({base,pixels:ctx.getImageData(0,0,cv.width,cv.height)});
-function paint(im){cv.width=im.width;cv.height=im.height;ctx.putImageData(im,0,0)}
-function controls(){
+function paint(im){if(im.width!==cv.width||im.height!==cv.height)customSize=false;cv.width=im.width;cv.height=im.height;ctx.putImageData(im,0,0)}
+function controls(){if(!base||!customSize||cv.width!==base.width||cv.height!==base.height)reset48();
  $('labUndo').disabled=!history.length;$('labRedo').disabled=!future.length;
  status(cv.width+' × '+cv.height+' px')
 }
 function remember(){history.push(snapshot());if(history.length>8)history.shift();future=[]}
 function undo(a,b){if(!a.length)return;b.push(snapshot());const v=a.pop();base=v.base;paint(v.pixels);controls()}
 $('labUndo').onclick=()=>undo(history,future);$('labRedo').onclick=()=>undo(future,history);
-function load(im,name){
+function load(im,name){customSize=false;$('attribution48').textContent='';
  const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,s=Math.min(1,2048/Math.max(w,h));
  cv.width=Math.max(1,Math.round(w*s));cv.height=Math.max(1,Math.round(h*s));
  ctx.drawImage(im,0,0,cv.width,cv.height);base=snapshot().pixels;history=[];future=[];
  $('labName').value=name;controls();if(s<1)status('Scaled to '+cv.width+' × '+cv.height+' for editing.')
 }
 async function openFile(f){if(!f)return;try{load(await readImage(f),f.name.replace(/\.[^.]*$/,''))}catch{status('Choose a valid image file.')}}
-$('labSearch').onsubmit=e=>{
- e.preventDefault();const q=$('labQuery').value.replace(/\b(?:after|before):\S+/gi,'').trim();
- if(q)window.open('https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q+' before:2019'),'_blank','noopener,noreferrer')
-};
 $('labUpload').onclick=()=>$('labFile').click();
 $('labFile').onchange=e=>{openFile(e.target.files[0]);e.target.value=''};
 lab.ondragover=e=>e.preventDefault();lab.ondrop=e=>{e.preventDefault();openFile(e.dataTransfer.files[0])};
-document.addEventListener('paste',e=>{if(lab.open&&e.clipboardData.files.length){e.preventDefault();openFile(e.clipboardData.files[0])}});
+document.addEventListener('paste',e=>{if(lab.open&&e.clipboardData.files.length){e.preventDefault();import48(e.clipboardData.files[0])}});
 $('labLayer').onclick=()=>{const l=current(),im=l&&previewImage(l);if(im)load(im,l.name);else status('Select a layer with image artwork first.')};
 $('labClose').onclick=()=>lab.close();
 $('labTool').onchange=()=>{
@@ -98,7 +114,7 @@ function removeColor(seeds){
  paint(im);controls()
 }
 $('labAuto').onclick=()=>removeColor([0,cv.width-1,cv.width*(cv.height-1),cv.width*cv.height-1]);
-function crop(x,y,w,h){
+function crop(x,y,w,h){customSize=false;
  if(w<1||h<1)return;
  remember();const im=ctx.getImageData(x,y,w,h);ctx.putImageData(base,0,0);
  base=ctx.getImageData(x,y,w,h);paint(im);controls()
@@ -146,7 +162,7 @@ cv.onpointerup=cv.onpointercancel=e=>{
  if(drag.before){ctx.putImageData(drag.before,0,0);const [x,y]=pos(e);if(e.type==='pointerup'&&x!==drag.x&&y!==drag.y)crop(Math.min(x,drag.x),Math.min(y,drag.y),Math.abs(x-drag.x)+1,Math.abs(y-drag.y)+1)}
  drag=null;controls()
 };
-$('labPNG').onclick=()=>{const a=document.createElement('a');a.href=cv.toDataURL();a.download=($('labName').value||'asset')+'.png';a.click()};
+$('labPNG').onclick=()=>{const a=document.createElement('a');a.href=png48();a.download=($('labName').value||'asset')+'.png';a.click()};
 const sets=[['Angry Alien Creeps / Mega Sonic Jump','c7'],
  ['White Cows Can Jump','u25'],['Angry King','ad3','#ea5142','Crown'],['Kingdom Prince','c1','#b579e9','Crystal'],['Mr.Ninja','J38','#5b80bb','Moon'],['Minion Jump','c2','#f6bc36','Bolt'],['Bunny Spin','J124','#ef789e','Flower'],['Donut King','p2','#f488b7','Candy'],['Bubble Wheel','J113','#26b4c5','Bubble'],['Le Sausage Chef','J114','#61b34d','Leaf']];
 const library=[];
@@ -265,7 +281,7 @@ for(const [group,code] of [['Saved'],...sets]){
 }
 $('labFilter').onchange=render;
 $('labSave').onclick=()=>{
- const item={name:$('labName').value.trim()||'Cutout',url:cv.toDataURL()};
+ const item={name:$('labName').value.trim()||'Cutout',url:png48()};
  if(save([item,...saved])){if(browsing)$('gallery46').click();$('labFilter').value='Saved';render();status('Saved in this browser.')}
 };
 $('openArtLab').onclick=()=>{
@@ -274,12 +290,129 @@ $('openArtLab').onclick=()=>{
  if(l?.type==='character'){sel.add(new Option('Jump sprite','jump'));sel.add(new Option('Fall sprite','fall'))}
  for(const [v,n] of Object.entries({wheel:'New wheel',coin:'New collectible',character:'New character',background:'Background'}))sel.add(new Option(n,v));
  if(!base)load(original('#ea5142','Crown',1),'Crown');
- render();lab.showModal()
+ for(const item of layers.filter(l=>!l.trailHidden)){
+  const title=item.type==='coin'?item.coinColor+' collectible artwork (shared)':item.name+' #'+item.id;
+  sel.add(new Option('Replace '+title,'layer:'+item.id));
+  if(item.type==='character')for(const pose of ['jump','fall'])sel.add(new Option(title+' · '+pose,pose+':'+item.id))
+ }
+ render();lab.showModal();fit48(+$('width48').value,+$('height48').value)
 };
 $('labApply').onclick=async()=>{
- let target=$('labTarget').value;
+ let [target,id]=$('labTarget').value.split(':');
+ if(id)selected=Number(id);
+ if(current()?.locked&&!['wheel','character','coin','background'].includes(target))return status('Unlock this layer before replacing it.');
+ const resize=customSize&&target==='layer'&&current()?.type!=='coin';
+ if(target==='layer'||target==='jump'||target==='fall')rememberLayout();
  if(['wheel','coin','character'].includes(target)){rememberLayout();add(target);target='layer'}
  const sel=$('spriteTarget');sel.replaceChildren(new Option(target,target));
- try{await applySprite(cv.toDataURL());lab.close()}catch(e){status(e.message)}
+ try{await applySprite(png48());
+ if((resize||customSize&&target==='layer')&&current()){
+  current().size=+$('width48').value;
+  if(current().type==='wheel'){current().thickness=+$('height48').value;if(current().shape==='square'&&current().size!==current().thickness)current().shape='rectangle'}
+  sync();draw()
+ }
+ lab.close()}catch(e){status(e.message)}
 };
+const tray=$('tray48'),note=t=>$('searchNote').textContent=t;
+let lastQuery='';
+$('labSearch').onsubmit=e=>{
+ e.preventDefault();
+ const q=$('labQuery').value.replace(/\b(?:after|before):\S+/gi,'').trim();
+ if(!q)return;
+ lastQuery=q;
+ const url='https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q+' before:2019');
+ const w=Math.min(780,Math.round(screen.availWidth*.48));
+ window.open(url,'jumpImageSearch','popup=yes,resizable=yes,scrollbars=yes,width='+w+',height='+Math.max(460,screen.availHeight-100)+',left='+(screen.availWidth-w)+',top=40');
+ note('Drag a result onto the panel. If the host blocks dragging, copy the image and paste it here.')
+};
+$('drop48').onclick=()=>$('resultFiles').click();
+lab.ondragover=e=>{e.preventDefault();$('drop48').classList.add('over')};
+lab.ondragleave=e=>{if(!lab.contains(e.relatedTarget))$('drop48').classList.remove('over')};
+lab.addEventListener('drop',()=>$('drop48').classList.remove('over'));
+function put48(src,title,select=false){
+ if(!/^data:image\/(png|gif|webp|jpeg|jpg|avif);base64,/i.test(src))return;
+ if([...tray.querySelectorAll('img')].some(im=>im.src===src)){
+  if(select)tray.querySelectorAll('img').forEach(im=>{if(im.src===src)im.parentNode.click()});
+  return
+ }
+ const im=new Image(),btn=document.createElement('button');
+ im.alt=title;btn.title=title;btn.append(im);
+ btn.onclick=()=>{load(im,title);note('Choose a destination below the editor, then apply.')};
+ im.onload=()=>{
+  if(!select&&(im.naturalWidth<36||im.naturalHeight<30))return;
+  tray.prepend(btn);if(tray.childElementCount>100)tray.lastElementChild.remove();
+  if(select){btn.click();if(innerWidth<780)$('labStage').scrollIntoView({block:'center'})}
+ };
+ im.src=src
+}
+async function import48(file){
+ if(!file)return;
+ try{
+  if(file.type==='text/html'||/\.html?$/i.test(file.name)){
+   const html=await file.text();
+   const hits=html.replaceAll('\\x3d','=').replaceAll('\\u003d','=').replaceAll('\\/','/').match(/data:image\/(?:png|gif|webp|jpeg|jpg|avif);base64,[\w+/=]{600,}/gi)||[];
+   const urls=[...new Set(hits)].slice(0,100);
+   urls.forEach((u,i)=>put48(u,(lastQuery||'Result')+' '+(i+1)));
+   note(urls.length?'Reading embedded thumbnails. Select one to edit.':'No embedded thumbnails found. Paste the image itself or select downloaded image files.');return
+  }
+  const im=await readImage(file);
+  const c=document.createElement('canvas'),s=Math.min(1,2048/Math.max(im.width,im.height));
+  c.width=Math.max(1,Math.round(s*im.width));c.height=Math.max(1,Math.round(s*im.height));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  put48(c.toDataURL(),file.name.replace(/\.[^.]*$/,'')||lastQuery||'Image',true)
+ }catch{note('Could not decode the image. Try a PNG, JPEG or WebP.')}
+}
+$('importResults').onclick=()=>$('resultFiles').click();
+$('resultFiles').onchange=e=>{Array.from(e.target.files).slice(0,100).forEach(import48);e.target.value=''};
+$('clearTray').onclick=()=>{tray.replaceChildren();note('Image tray cleared.')};
+lab.ondrop=async e=>{
+ e.preventDefault();const dt=e.dataTransfer;
+ if(dt.files.length){Array.from(dt.files).slice(0,100).forEach(import48);return}
+ let src=dt.getData('text/html').match(/<img[^>]+\bsrc=["']([^"']+)/i)?.[1]?.replaceAll('&amp;','&')||dt.getData('text/uri-list').split('\n')[0];
+ if(src?.startsWith('data:image/'))return put48(src,lastQuery||'Image',true);
+ try{
+  if(!src?.startsWith('https://'))throw Error();
+  const link=new URL(src);
+  if(link.hostname.endsWith('.google.com')&&link.searchParams.get('imgurl')?.startsWith('https://'))src=link.searchParams.get('imgurl');
+  const r=await fetch(src,{credentials:'omit',referrerPolicy:'no-referrer'});
+  if(!r.ok||!r.headers.get('content-type')?.startsWith('image/'))throw Error();
+  await import48(new File([await r.blob()],lastQuery||'Image'))
+ }catch{note('This website blocks direct imports. Copy the image itself, then paste here.')}
+};
+const frame=$('resize48');
+let resizeState=null,customSize=false;
+function fit48(w,h){
+ const factor=Math.min(($('labStage').clientWidth-36)/w,(innerHeight*.37)/h,Math.max(1,145/Math.max(w,h)));
+ frame.style.width=Math.max(12,w*factor)+'px';frame.style.height=Math.max(12,h*factor)+'px'
+}
+function reset48(){
+ customSize=false;$('width48').value=cv.width;$('height48').value=cv.height;
+ if(lab.open)fit48(cv.width,cv.height)
+}
+function size48(w,h){
+ w=Math.min(2048,Math.max(1,Math.round(w)));h=Math.min(2048,Math.max(1,Math.round(h)));
+ $('width48').value=w;$('height48').value=h;customSize=true;fit48(w,h)
+}
+for(const id of ['width48','height48'])$(id).onchange=()=>size48(+$('width48').value,+$('height48').value);
+$('reset48').onclick=reset48;
+for(const [key,x,y] of [['nw',0,0],['n',.5,0],['ne',1,0],['e',1,.5],['se',1,1],['s',.5,1],['sw',0,1],['w',0,.5]]){
+ const handle=document.createElement('span');frame.append(handle);handle.className='grip48';
+ handle.style.cssText='left:'+x*100+'%;top:'+y*100+'%;cursor:'+key+'-resize';
+ handle.onpointerdown=e=>{
+  e.preventDefault();handle.setPointerCapture(e.pointerId);
+  resizeState={x:e.clientX,y:e.clientY,w:+$('width48').value,h:+$('height48').value,r:frame.getBoundingClientRect()}
+ };
+ handle.onpointermove=e=>{
+  const t=resizeState;if(!t||!handle.hasPointerCapture(e.pointerId))return;
+  let a=(e.clientX-t.x)*(2*x-1)*2/t.r.width,b=(e.clientY-t.y)*(2*y-1)*2/t.r.height;
+  if(key.length===2&&!e.shiftKey)a=b=Math.max(-.99,Math.min(Math.abs(a)>Math.abs(b)?a:b,2048/Math.max(t.w,t.h)-1));
+  size48(t.w*(1+a),t.h*(1+b))
+ };
+ handle.onlostpointercapture=()=>resizeState=null
+}
+function png48(){
+ if(!customSize)return cv.toDataURL();
+ const out=document.createElement('canvas');out.width=+$('width48').value;out.height=+$('height48').value;
+ out.getContext('2d').drawImage(cv,0,0,out.width,out.height);return out.toDataURL()
+}
+new ResizeObserver(()=>{if(lab.open&&!resizeState)fit48(+$('width48').value||cv.width,+$('height48').value||cv.height)}).observe($('labStage'));
 })();
