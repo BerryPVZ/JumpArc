@@ -16,6 +16,8 @@ function landingFeedback(){sound('Landing5',.56)}
 function message(t){toast=t;toastTime=G.elapsed+1.6}
 function start(){music?.pause();music=null;configureViewport(testConfig);G={mode:'campaign',world:makeWorld(testConfig.level),elapsed:0,camera:0,particles:[],shots:[],paused:false,over:false};G.player=racer();G.extra=0;G.bonus=0;G.pace=1;G.rate=1;G.rules=testConfig.rules||{};
 G.player.shields=G.rules.armored?1:0;G.player.keys=0;
+G.relicTotal=G.world.objects.filter(o=>o.type==='relic').length;
+G.relics=0;G.chain=0;G.chainUntil=0;
 const portals=G.world.objects.filter(o=>o.type==='spiral').sort((a,b)=>a.x-b.x);
 for(let i=0;i+1<portals.length;i+=2)portals[i].exit=portals[i+1];
 const startIndex=Math.max(0,G.world.wheels.findIndex(w=>testConfig.startId!=null&&w.id===testConfig.startId));
@@ -132,13 +134,21 @@ function sceneView(){let z=gameZoom(),w=G.world.wheels[Math.max(0,G.player.wheel
  return {z,y:H*.68-(w.y+((target?.y??w.y)-w.y)*blend)*z}}
 function launch(p,angle=null,power=625){if(!G||p.done||G.over||G.paused)return;if(p.wheel<0){stackJump(p);return}let ws=G.world.wheels,index=p.wheel+1;if(index>=ws.length)return;let w=ws[p.wheel],target=ws[index];pinRacer(p,w);if(w.type===8){firePlatformCannon(p,w,target,index);return}beginHop(p,target,index)}
 function bestShot(p){if(p.wheel<0)return null;let target=G.world.wheels[p.wheel+1];if(!target)return null;let plan=hopPlan(p,target),angle=Math.atan2(plan.vy,plan.vx),goal=Math.atan2(target.y-rideRadius(p,target)-p.y,target.x-p.x);return {angle:goal,power:Math.hypot(plan.vx,plan.vy),err:Math.abs(Math.atan2(Math.sin(goal-p.a),Math.cos(goal-p.a))),t:plan.duration}}
-function fail(p){p.deaths++;p.wait=0;for(const o of G.world.objects||[])if(pads[o.type])o.jump=null;if(!G.rules.practice)p.lives--;if(!p.bot)sound('Death1');if(!p.bot&&p.lives<=0){finish(false,'The laboratory caught you.',false);return}let w=G.world.wheels[p.maxWheel];if(!p.bot)G.camera=cameraAt(w.x);p.wheel=p.maxWheel;p.lastWheel=p.maxWheel;attachRacer(p,w,false,-Math.PI/2);p.cool=.5;p.air=0;p.vx=p.vy=0;p.guided=false;p.done=false;p.jumpStacks=0;p.usedDouble=false;p.invUntil=G.elapsed+.9;p.rocketUntil=0;message('Back to your last wheel')}
+function fail(p){G.chain=0;G.chainUntil=0;p.deaths++;p.wait=0;for(const o of G.world.objects||[])if(pads[o.type])o.jump=null;if(!G.rules.practice)p.lives--;if(!p.bot)sound('Death1');if(!p.bot&&p.lives<=0){finish(false,'The laboratory caught you.',false);return}let w=G.world.wheels[p.maxWheel];if(!p.bot)G.camera=cameraAt(w.x);p.wheel=p.maxWheel;p.lastWheel=p.maxWheel;attachRacer(p,w,false,-Math.PI/2);p.cool=.5;p.air=0;p.vx=p.vy=0;p.guided=false;p.done=false;p.jumpStacks=0;p.usedDouble=false;p.invUntil=G.elapsed+.9;p.rocketUntil=0;message('Back to your last wheel')}
 function particles(x,y,color,count=12){for(let i=0;i<count;i++)G.particles.push({x,y,vx:(rnd()-.5)*220,vy:(rnd()-.7)*230,life:.7,color})}
 function pickupSound(type){
  const color=type===6||type==='blue'?'blue':type===5||type==='red'?'red':'gold';
  sound(testConfig.audio[color]?color:'Coin1',testConfig.coinVolume??.42);
 }
-function stepRacer(p,dt){if(p.done)return;p.cool=Math.max(0,p.cool-dt);p.wait+=dt;let ws=G.world.wheels;if(p.wheel>=0){let w=ws[p.wheel];pinRacer(p,w);if(p.wheel!==ws.length-1)platformStep(p,w);if(G.over)return;if(p.wheel===ws.length-1){p.done=true;let ok=p.coins>=(G.rules.goal||0);finish(ok,ok?'Level complete!':'Collectible goal missed · '+p.coins+' / '+G.rules.goal);return}}else{stepHop(p,dt);if(p.wheel<0){if(p.y>PLAY_BOTTOM+12&&p.vy>0&&!p.fallScreamed){p.fallScreamed=true;if(!p.bot)sound('FallScream',.3)}if(!p.guided&&(p.y>PLAY_BOTTOM+100||p.y< -600||p.x<ws[Math.max(0,p.maxWheel-1)].x-500||p.air>4.7))fail(p)}}for(let coin of G.world.coins){let idx=p.bot?1:0;if(!coin.taken[idx]&&distance(p,coin)<(G.magnet>G.elapsed?165:37)*(G.rules.reach||100)/100){coin.taken[idx]=true;p.coins+=(coin.type===6?3:coin.type===7?0:1)*(G.double>G.elapsed?2:1);if(coin.type===7){activateRocket(p);continue}if(!p.bot){pickupSound(coin.type);particles(coin.x,coin.y,'#ffe56c',6)}}}if(!p.bot){p.trail.push({x:p.x,y:p.y});if(p.trail.length>16)p.trail.shift()}}
+function stepRacer(p,dt){if(p.done)return;p.cool=Math.max(0,p.cool-dt);p.wait+=dt;let ws=G.world.wheels;if(p.wheel>=0){let w=ws[p.wheel];pinRacer(p,w);if(p.wheel!==ws.length-1)platformStep(p,w);if(G.over)return;if(p.wheel===ws.length-1){p.done=true;
+ if(G.rules.allRelics&&G.relics<G.relicTotal){
+  finish(false,'Missing relics · '+G.relics+' / '+G.relicTotal);return
+ }
+ let ok=p.coins>=(G.rules.goal||0);finish(ok,ok?'Level complete!':'Collectible goal missed · '+p.coins+' / '+G.rules.goal);return}}else{stepHop(p,dt);if(p.wheel<0){if(p.y>PLAY_BOTTOM+12&&p.vy>0&&!p.fallScreamed){p.fallScreamed=true;if(!p.bot)sound('FallScream',.3)}if(!p.guided&&(p.y>PLAY_BOTTOM+100||p.y< -600||p.x<ws[Math.max(0,p.maxWheel-1)].x-500||p.air>4.7))fail(p)}}for(let coin of G.world.coins){let idx=p.bot?1:0;if(!coin.taken[idx]&&distance(p,coin)<(G.magnet>G.elapsed?165:37)*(G.rules.reach||100)/100){coin.taken[idx]=true;p.coins+=(coin.type===6?3:coin.type===7?0:1)*(G.double>G.elapsed?2:1);if(coin.type===7){activateRocket(p);continue}if(!p.bot){if(G.rules.coinRush){
+ G.chain=G.elapsed<=G.chainUntil?Math.min(11,G.chain+1):1;
+ G.chainUntil=G.elapsed+1.5;G.bonus+=10*(G.chain-1);
+}
+pickupSound(coin.type);particles(coin.x,coin.y,'#ffe56c',6)}}}if(!p.bot){p.trail.push({x:p.x,y:p.y});if(p.trail.length>16)p.trail.shift()}}
 function drawExtra(key,fallback,x,y,size){let im=testConfig?.extraImages?.[key];if(!im){pic(fallback,x,y,size,size);return}let scale=size/Math.max(im.width,im.height);ctx.drawImage(im,x-im.width*scale/2,y-im.height*scale/2,im.width*scale,im.height*scale)}
 const spriteBounds=new WeakMap();
 function pic(n,x,y,w,h,angle=0,filter='none'){let im=themedImage(n);if(!im)return;ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.filter=filter;if(n.includes('_wheel_')){let b=spriteBounds.get(im);if(!b){try{let cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;let cx=cv.getContext('2d');cx.drawImage(im,0,0);let d=cx.getImageData(0,0,im.width,im.height).data,x0=im.width,y0=im.height,x1=0,y1=0;for(let y=0;y<im.height;y++)for(let x=0;x<im.width;x++)if(d[(y*im.width+x)*4+3]>20){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}b={x:x0,y:y0,w:x1-x0+1,h:y1-y0+1}}catch{b={x:0,y:0,w:im.width,h:im.height}}spriteBounds.set(im,b)}ctx.drawImage(im,b.x,b.y,b.w,b.h,-w/2,-h/2,w,h)}else ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore()}
@@ -307,7 +317,7 @@ function activateRocket(p){
  p.silentLaunch=true;beginHop(p,target,index,party,Math.max(.65,Math.min(1.6,Math.abs(target.x-p.x)/850)));p.silentLaunch=false;p.missedLaunch=false;p.a=oldAngle;p.rocketUntil=G.elapsed+p.duration;
  if(!p.bot){sound('Cannon1',.45);particles(p.x,p.y,'#ffcf58',18);message('ROCKET BOOST · '+(index-origin)+' PLATFORMS')}
 }
-const tokens={shield:['S','#438ef0'],magnet:['U','#ce4057'],hourglass:['+10','#008f80'],gem:['◆','#aa58d4'],double:['×2','#cb8100'],freeze:['❄','#2785bf'],fastZone:['»','#009261'],slowZone:['«','#d15c25'],key:['K','#ca921b'],gate:['▥','#665681'],star:['★','#dd7711'],bank:['+3','#398055'],clockStop:['Ⅱ','#00878b']};
+const tokens={relic:['R','#8f46cb'],pulseBomb:['✹','#107799'],cacheBox:['+5','#bb7421'],vault:['V','#29446c'],shield:['S','#438ef0'],magnet:['U','#ce4057'],hourglass:['+10','#008f80'],gem:['◆','#aa58d4'],double:['×2','#cb8100'],freeze:['❄','#2785bf'],fastZone:['»','#009261'],slowZone:['«','#d15c25'],key:['K','#ca921b'],gate:['▥','#665681'],star:['★','#dd7711'],bank:['+3','#398055'],clockStop:['Ⅱ','#00878b']};
 const pads={trampoline:[85,1,'#327ddb'],mushroom:[136,1,'#df4547'],jelly:[48,1.14,'#d752ad'],cloud:[70,1.65,'#6599ca'],bumper:[52,.56,'#ed922a'],drum:[90,.86,'#7251c4'],balloon:[110,1.2,'#ee5b70'],skipPad:[115,1.1,'#17a988']};
 function gardenIcon(c,type,r){
  if(!['spiral','mine','spikeBeam','swingBeam'].includes(type))return false;
@@ -374,6 +384,8 @@ function challengeStatus(){
  const p=G.player,r=G.rules,parts=[];
  if(r.limit)parts.push(Math.ceil(remaining())+'s');
  if(r.goal)parts.push(p.coins+'/'+r.goal+' '+(r.itemLabel||'coins'));
+ if(G.relicTotal)parts.push('Relics '+G.relics+'/'+G.relicTotal);
+ if(G.chain>1&&G.chainUntil>G.elapsed)parts.push('Streak +'+10*(G.chain-1));
  if(r.practice)parts.push('Practice');
  if(p.shields)parts.push('Shield ×'+p.shields);
  if(p.keys)parts.push('Keys '+p.keys);
@@ -441,6 +453,26 @@ function touchObject(o,p){
   G.camera=cameraAt(p.x);particles(p.x,p.y,'#75e9fb');message('Spiral jump!');return true
  }
  case 'mine':case 'spikeBeam':case 'swingBeam':hurtPlayer('Watch the spikes!');return true;
+ case 'relic':
+  G.relics++;G.bonus+=250;message('Relics '+G.relics+' / '+G.relicTotal);break;
+ case 'cacheBox':
+  p.coins+=5;message('+5 '+(G.rules.itemLabel||'coins'));break;
+ case 'vault':
+  if(p.coins<5){
+   if(!(o.until>G.elapsed)){message('Vault needs 5 '+(G.rules.itemLabel||'coins'));o.until=G.elapsed+1}
+   return true
+  }
+  p.coins-=5;G.bonus+=750;message('Vault opened! +750 points');break;
+ case 'pulseBomb':{
+  let count=G.shots.length;G.shots.length=0;
+  for(const hazard of G.world.objects){
+   if(hazard.cleared||!['enemy','mine','spikes','spikeBeam','swingBeam'].includes(hazard.type))continue;
+   const pos=objectPoint(hazard);
+   if(Math.hypot(pos.x-p.x,pos.y-p.y)>230)continue;
+   hazard.cleared=true;particles(pos.x,pos.y,'#77f4ff',10);count++;
+  }
+  message('Blast! Cleared '+count);break
+ }
  case 'shield':p.shields++;break;
  case 'magnet':case 'double':case 'freeze':case 'star':case 'clockStop':{
   const id=type==='clockStop'?'timerStop':type;
