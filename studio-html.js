@@ -38,7 +38,7 @@ async function resource(path,binary=false){
 async function makeHTML(){
  const play=await makeTestConfig();
  const project={play,level:makeLevel(),selected,settings:editorValues(),resources:{}};
- const [engine,css,template]=await Promise.all([resource('playtest-engine.js?v=44'),resource('playtest.css'),resource('playtest.html?v=44')]);
+ const [engine,css,template]=await Promise.all([resource('playtest-engine.js?v=51'),resource('playtest.css'),resource('playtest.html?v=51')]);
  const paths=[...new Set(engine.match(/playtest-assets\/[\w.-]+/g))];
  if(!paths.length||!template.includes('id="viewport"'))throw Error('Play test resources unavailable.');
  if(!play.hud.fontData&&['GROBOLD','karlson'].includes(play.hud.font)){
