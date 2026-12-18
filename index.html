@@ -69,6 +69,26 @@ html[data-loading] body > :not(#loadStatus){display:none}
  .controls .select select{font-size:12px;padding-left:4px}
 }
 </style>
+<style>
+body .banner{margin:15px 0 12px;height:clamp(145px,13vw,175px)}
+.library-shelf{margin-bottom:18px;border-radius:9px;overflow:hidden;border:1px solid #654226;box-shadow:0 2px 4px #19253959,inset 0 4px 10px #40140261;background:repeating-linear-gradient(2deg,#5220000c 0 1px,transparent 2px 5px),linear-gradient(#b8763f,#edc999 58%,#ce945b)}
+.library-shelf:after{content:'';display:block;height:11px;background:linear-gradient(#ffe1a9,#c28a4c 45%,#8c5028 49%,#b37742 83%,#57351f)}
+.shelf-bar,.shelf-row{display:flex;align-items:center;gap:9px;padding:6px 12px}
+.shelf-bar strong{margin-right:auto;color:#41240f;font:bold 17px Georgia,serif;text-shadow:0 1px #ffdfad}
+.shelf-bar button{font:bold 12px Helvetica,Arial;color:#fff;text-shadow:0 -1px #341804;background:linear-gradient(#ae8057,#855432 50%,#683e22 51%,#885331);border:1px solid #694426;padding:7px 10px;border-radius:6px;box-shadow:0 1px #ffda98,inset 0 1px #fff5}
+.shelf-bar button[hidden]{display:none}
+.shelf-row{gap:8px;min-height:90px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#7f4d28 transparent;padding:4px 10px 7px}
+.shelf-row a{flex:1 0 78px;max-width:115px;width:78px;text-align:center;color:#381f10;text-shadow:0 1px #ffe0b5;text-decoration:none}
+.shelf-row b{display:block;position:relative;overflow:hidden;margin:0 auto 5px;width:57px;height:57px;border-radius:12px;background:linear-gradient(#81a2ca,#254875);color:white;font:700 22px/57px Helvetica;box-shadow:0 2px 4px #40200099}
+.shelf-row b:after,.shelf-row img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shelf-row b:after{content:'';background:linear-gradient(#ffffff54,#ffffff10 48%,transparent 49%);border-radius:inherit;box-shadow:inset 0 1px #fffc,inset 0 -1px #0006}
+.shelf-row .recent-cover{outline:2px solid ivory}
+.shelf-row a:hover b,.shelf-row a:focus-visible b{transform:translateY(-3px)}
+.shelf-row span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:bold 12px Helvetica,Arial}
+body .game{box-shadow:0 2px 4px #21324c35,inset 0 1px white}
+body .game .caption{background:linear-gradient(#fff,#edf1f7)}
+@media(max-width:520px){.shelf-bar{padding:6px;gap:5px}.shelf-bar strong{font-size:14px}.shelf-bar button{padding:7px 6px;font-size:11px}.shelf-row b{width:48px;height:48px;line-height:48px}.shelf-row a{flex-basis:68px;width:68px}}
+</style>
 </head>
 <body>
 <div role="status" id="loadStatus">Loading Jump Archive…<noscript> Please enable JavaScript to open the catalog.</noscript></div>
