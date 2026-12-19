@@ -1857,5 +1857,20 @@
     "path": "icons/J129.webp",
     "url": "https://is1-ssl.mzstatic.com/image/thumb/Purple/v4/37/56/33/375633b5-a22a-02aa-6f5e-d8ed5793c015/mzm.xbzsamaa.png/2048x2048bb.png",
     "id": "496447150"
+  },
+  "J130": {
+    "path": "icons/J130.webp",
+    "url": "https://cdn4.kongcdn.com/game_icons/0046/7341/KONG_250x200.png?i10c=img.resize%28width%3A250%29",
+    "id": "tiny-jumper"
+  },
+  "J131": {
+    "path": "icons/J131.webp",
+    "url": "https://is4-ssl.mzstatic.com/image/thumb/Purple20/v4/f7/53/d5/f753d5d7-75c2-410f-655c-1654ee9507a0/mzl.aklrjcdu.png/512x512bb.jpg",
+    "id": "910839601"
+  },
+  "J132": {
+    "path": "icons/J132.webp",
+    "url": "https://shared.fastly.steamstatic.com/community_assets/images/apps/1035860/0f3bdc4e6197aeee7d950c87d7949e3a66e49f02.jpg",
+    "id": "1035860"
   }
 }
