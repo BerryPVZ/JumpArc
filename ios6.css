@@ -35,3 +35,23 @@ dialog{border:1px solid #52637a;border-radius:10px;background:#d3dae3;box-shadow
 .inside a.downloadLink:hover{filter:brightness(1.08)}
 .inside a.downloadLink:focus-visible{outline:3px solid #244a7c;outline-offset:2px}
 @media(max-width:520px){.downloadRow{padding:9px}.inside a.downloadLink{min-height:40px;font-size:13px;padding:6px 9px}.list .hasDownload{right:3px;bottom:3px;width:20px;height:19px}}
+
+/* Comparison images and linked game history in the record dialog. */
+.artPair{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center;margin:0 0 10px}
+.artPair a{min-width:0}
+.artPair img{display:block;width:100%;height:clamp(142px,30vw,232px);border-radius:6px;margin-bottom:6px;object-fit:cover}
+.artPair a:first-child img{object-fit:contain;background:#ff7b00}
+.artPair a:last-child img{object-position:left}
+.inside .timeline{list-style:none;padding:0;overflow:hidden;counter-reset:step}
+.timeline li{display:grid;grid-template-columns:1.25em 36px minmax(0,1fr);gap:10px;align-items:center;padding:10px 12px;counter-increment:step}
+.timeline li+li{border-top:1px solid #ced5dd}
+.timeline li:before{content:counter(step);font-size:14px;font-weight:bold;text-align:center;color:#536d90}
+.timeline img{width:36px;height:36px;object-fit:cover;border-radius:8px;box-shadow:0 1px 2px #0003}
+.timeline li[aria-current]{background:#e7f1ff}
+.timeline p{margin:2px 0 0;line-height:1.35}
+.timeline a{display:block;font-size:16px}
+.artPair.arcadePair a:last-child img{object-fit:contain;background:#ebf0f5}
+.bookLead img{float:left;width:clamp(90px,22vw,128px);margin:0 14px 8px 0;border-radius:3px;box-shadow:0 2px 5px #0003}
+.bookLead .links{clear:both}
+.inside .record .links{gap:6px 15px;margin:6px 0;flex-wrap:wrap}
+.inside .record .links a{padding:4px 0}
