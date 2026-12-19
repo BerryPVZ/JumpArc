@@ -1837,5 +1837,20 @@
     "path": "icons/J124.webp",
     "url": "https://is1-ssl.mzstatic.com/image/thumb/Purple4/v4/4e/0b/2e/4e0b2e7c-e723-1057-3f25-f36ce022e64f/mzl.jifpfgmq.png/512x512bb.jpg",
     "id": "702435887"
+  },
+  "J126": {
+    "path": "icons/J126.webp",
+    "url": "https://play-lh.googleusercontent.com/e41Bpg_KlgcxZr7kH8SRZlasUGh3nzlQkM9g366JZxnzB1ZiCD22mTAh-IBkQzUH60rcrtg3ARqfsy7KGU9Oyg=w240-h480",
+    "id": "com.famobi.piratesofislets"
+  },
+  "J127": {
+    "path": "icons/J127.webp",
+    "url": "https://www4.minijuegosgratis.com/v3/games/thumbnails/200411_7_sq.jpg",
+    "id": "200411"
+  },
+  "J128": {
+    "path": "icons/J128.webp",
+    "url": "https://cdn.mobygames.com/covers/9741544-pyro-jump-rescue-iphone-front-cover.jpg",
+    "id": "852971970"
   }
 }
