@@ -103,16 +103,20 @@ const editionPlatform=(g,e)=>e.platform||(e.id?'iOS':e.source?'Android':groupNam
 const isNew=g=>g.recovered||g.ed.some(e=>e.new)&&g.kind!=='Fan game'&&g.kind!=='Fictional concept';
 const updated=g=>!isNew(g)&&g.ed.some(e=>e.new);
 const inScope=(g,type)=>type==='downloadable'?g.ed.some(e=>downloads.has(e)&&matchesYear(e)):type==='ad'?isNew(g):type==='prior'?['ad1','ad2','ad3','l1'].includes(g.code):type==='recovered'?!!g.recovered:type==='pc'?groupName(g).includes('PC'):type==='fictional'?g.kind==='Fictional concept':type==='fangames'?g.kind==='Fan game':type==='family'?g.ed.some(e=>e.bundle.startsWith('com.chawakorn.')):type==='ios'?groupName(g).includes('iOS'):type==='android'?groupName(g).includes('Android'):type==='e'?updated(g):g.code.startsWith(type);
+const timelineCodes=new Set(games.find(g=>g.lineage).lineage.steps.map(step=>step.code));
+function videoDetails(v){
+ return [v.status,dateText(v.date),v.duration,v.views.toLocaleString('en-US')+' views',v.category].join(' · ');
+}
 function evidenceText(g){
  const a=g.artwork,r=g.rumor,b=g.book,t=g.lineage,s=g.reskin;
  return [g.note,a&&a.text,s&&[s.text,s.listing,'Demo ID',s.demo].join(' '),r&&'Rumor (unverified) · '+r.text,
-  b&&['Book lead',b.title,b.author,b.asin,b.text,b.finding,b.video].join(' · '),
-  t&&['Proposed timeline',t.intro,...t.steps.map(([,title,date])=>title+' · '+date),t.evidence,t.path,t.comparison,t.minion].join(' ')].filter(Boolean).join(' ');
+  b&&['Book lead',b.title,b.author,b.asin,b.text,b.finding,b.video.title,videoDetails(b.video),b.video.id,b.video.site,...b.video.description].join(' · '),
+  t&&['Timeline',t.intro,...t.steps.map(step=>[step.title,step.date,step.year,step.event,step.detail].join(' · ')),t.evidence,t.path,t.comparison,t.minion].join(' ')].filter(Boolean).join(' ');
 }
 function evidenceSources(g){
  return [...new Set([...g.more,g.rumor?.url,g.book?.url,g.artwork?.url,g.artwork?.portfolio,
   g.artwork?.site,g.artwork?.arcadeURL,g.lineage?.source,g.reskin?.url,g.reskin?.revision,g.reskin?.shop,g.reskin?.store,
-  g.book?.announcement,g.book?.amazon,g.book?.coverURL,...Object.values(g.alsoShown||{})].filter(Boolean))];
+  g.book?.announcement,g.book?.video.site,g.book?.amazon,g.book?.coverURL,...Object.values(g.alsoShown||{})].filter(Boolean))];
 }
 for (const [index,g] of games.entries()){
  byCode.set(g.code,g);
@@ -263,6 +267,15 @@ function edition(g,e){
  const t=g.kind==='Fictional concept'?'Fictional concept · No historical release':g.kind==='Fan game'?safe(g.platform)+' · Fanmade · 2026':e.source?link(e.url,e.source+(e.id?' · '+e.id:'')):e.url?link(e.url,e.id?'AppStorio · '+e.id:'TouchArcade listing'):e.id?link(srcURL(e),'MixRank · '+e.id):(g.code==='c2'?'iOS · Unreleased · v1.2':'Android · v1.0');
  return '<div class="record"><b>'+safe(e.name)+'</b><p>'+(e.platform?safe(e.platform)+' · ':'')+safe(e.by)+' · '+(e.dateLabel?safe(e.dateLabel)+' ':e.source&&e.date&&!e.platform?'Listed ':'')+dateText(e.date)+'</p>'+(e.details?'<p>'+safe(e.details)+'</p>':'')+(e.bundle?'<code>'+safe(e.bundle)+'</code>':'')+'<div class="editionFoot">'+t+(e.new&&!isNew(g)?'<span class="tag">New edition</span>':'')+'</div></div>'
 }
+function bookVideo(v){
+ const original='https://www.youtube.com/watch?v='+encodeURIComponent(v.id);
+ return '<section class="record bookVideo"><b>'+safe(v.title)+'</b>'+
+  '<p>'+safe(videoDetails(v))+'</p><p>YouTube ID <code>'+safe(v.id)+'</code></p>'+
+  '<p>The description promotes a 147-page ebook. It doesn’t name Kingdom Prince.</p>'+
+  '<div class="links">'+link(original,'Original YouTube page')+link('https://web.archive.org/web/*/'+original,'Check Wayback Machine')+'</div>'+
+  '<details><summary>Recovered description</summary><p>'+safe(v.title)+'<br>'+safe(v.site)+'</p>'+
+  v.description.map(line=>'<p>'+safe(line)+'</p>').join('')+'</details></section>';
+}
 function researchNotes(g){
  const a=g.artwork,r=g.rumor,b=g.book,t=g.lineage,s=g.reskin;
  let html='';
@@ -280,19 +293,12 @@ function researchNotes(g){
  if(b)html+='<div class="record bookLead"><a href="'+safe(b.coverURL)+'" target="_blank" rel="noopener"><img src="'+safe(b.cover)+'" alt="View the original book cover"></a>'+
   '<b>Book lead · '+safe(b.author)+'</b><p>'+link(b.url,b.title)+'</p><p>'+safe(b.text)+'</p><p>'+safe(b.finding)+'</p>'+
   '<code>Kindle ASIN '+safe(b.asin)+'</code><div class="links">'+link(b.announcement,'Author’s announcement')+link(b.amazon,'Archived Amazon listing')+'</div>'+
-  '<p>Book video · YouTube ID <code>'+safe(b.video)+'</code> (unavailable)</p></div>';
+  '</div>'+bookVideo(b.video);
  if(s)html+='<h3>RisingHigh’s source code offer</h3><div class="record"><p>'+safe(s.listing)+'</p>'+
   '<div class="links">'+link(s.shop,'Product page')+link(s.store,'Price list')+'</div>'+
   '<p>Game demo · YouTube ID <code>'+safe(s.demo)+'</code> (unavailable)</p></div>';
- if(t){
-  html+='<h3>Proposed timeline</h3><p>'+safe(t.intro)+'</p><ol class="record timeline">'+t.steps.map(([code,title,detail])=>{
-   const entry=byCode.get(code);
-   const name=code===g.code?safe(title):'<a data-open="'+safe(code)+'" href="#'+safe(code)+'">'+safe(title)+'</a>';
-   return '<li'+(code===g.code?' aria-current="true"':'')+'><img alt="" src="'+safe(entry.icon)+'"><div><b>'+name+'</b><p>'+safe(detail)+'</p></div></li>';
-  }).join('')+'</ol><h3>What the game files show</h3><div class="record"><p>'+safe(t.evidence)+'</p><code>'+safe(t.path)+'</code>'+
+ if(t)html+='<h3>What the game files show</h3><div class="record"><p>'+safe(t.evidence)+'</p><code>'+safe(t.path)+'</code>'+
    '<p>'+safe(t.comparison)+'</p><p>'+safe(t.minion)+'</p>'+link(t.source,'Preserved IPA and APK files')+'</div>';
- }
- if(g.code==='c2'||g.code==='c3')html+='<p><a href="#c1" data-open="c1">See the proposed timeline in Kingdom Prince</a></p>';
  return html;
 }
 function show(code){
@@ -304,9 +310,10 @@ function show(code){
  let body;
  if(g){
   const orig=g.code[0]==='c';
+  const timelineLink=timelineCodes.has(g.code)?'<a class="timelineLink" href="timeline.html#'+safe(g.code)+'">Timeline</a>':'';
   const extra=g.more.map(u=>link(u,u.startsWith('icons/')?'Contributed icon':u.includes('sensortower.com/')?'Sensor Tower · '+u.split('/').pop():new URL(u,location.href).hostname.replace(/^www[.]/,''))).join('');
   const gallery=!g.pics.length?'<p class="source">No verified gameplay screenshot. '+(g.icon?'Only the app icon is available.':'The record below preserves the surviving listing details.')+'</p>':'<div class="gallery"></div><div class="under"><div class="thumbs">'+g.pics.map((p,i)=>'<button data-slide="'+i+'" aria-label="'+safe(g.mediaSources?g.labels[p[0]]:'Screenshot')+' '+(i+1)+' of '+g.pics.length+'"><img src="' + pictureURL(p) + '" alt=""></button>').join('')+'</div><span id="picSource"></span></div><div id="comparison" class="links"></div>';
-  body='<div class="tagrow">'+tag(g)+'<span>'+tagFor(g)+(orig?' · p. '+(Number(g.code.slice(1))+3):'')+' · '+groupName(g)+'</span></div>'+downloadSection(g)+gallery+'<h3>Evidence</h3><p>'+safe(g.note)+'</p>'+researchNotes(g)+(g.recovered&&g.icon?'<p>'+link(g.icon,'View app icon')+'</p>':'')+(g.iconSource&&g.iconSource.startsWith('http')?'<p>'+link(g.iconSource,'Original app icon source')+'</p>':'')+'<h3>'+(g.kind==='Fictional concept'?'Invented game':g.kind==='Fan game'?'2026 fan project':g.platform==='iOS + Android'?'iOS and Android listings':g.platform?safe(g.platform)+' listings ('+g.ed.length+')':g.ed[0].id?'App Store listings ('+g.ed.length+')':'Catalog record')+'</h3>'+g.ed.map(e=>edition(g,e)).join('')+(extra?'<div class="links">'+extra+'</div>':'')+'<div class="source">'+(orig?'Carter Gaming · Illustrated catalog, page '+(Number(g.code.slice(1))+3):'')+'</div>';
+  body='<div class="tagrow">'+tag(g)+'<span>'+tagFor(g)+(orig?' · p. '+(Number(g.code.slice(1))+3):'')+' · '+groupName(g)+'</span>'+timelineLink+'</div>'+downloadSection(g)+gallery+'<h3>Evidence</h3><p>'+safe(g.note)+'</p>'+researchNotes(g)+(g.recovered&&g.icon?'<p>'+link(g.icon,'View app icon')+'</p>':'')+(g.iconSource&&g.iconSource.startsWith('http')?'<p>'+link(g.iconSource,'Original app icon source')+'</p>':'')+'<h3>'+(g.kind==='Fictional concept'?'Invented game':g.kind==='Fan game'?'2026 fan project':g.platform==='iOS + Android'?'iOS and Android listings':g.platform?safe(g.platform)+' listings ('+g.ed.length+')':g.ed[0].id?'App Store listings ('+g.ed.length+')':'Catalog record')+'</h3>'+g.ed.map(e=>edition(g,e)).join('')+(extra?'<div class="links">'+extra+'</div>':'')+'<div class="source">'+(orig?'Carter Gaming · Illustrated catalog, page '+(Number(g.code.slice(1))+3):'')+'</div>';
  }else{
   body='<p>This visual checklist follows the rotating wheels, coin arcs, cannons and royal achievements that connect Kingdom Prince, Minion Jump and their possible reskins.</p><h3>What’s included</h3><p>Carter Gaming’s illustrated catalog has 33 groups. New finds include Le Sausage Chef, Turkey Toms Escape and the two Pimpina Apps jungle games. The Inspired by label highlights games that build on the core mechanics without assuming a shared developer or release order. The New Adventures of Space Boy remains a listing-only lead. The PC filter includes Flash and desktop games. Recovered galleries shows formerly text-only entries with newly available images. The 2026 fangames section features Carter Gaming’s Zib Planet Hop, Alien Escape and Minion Jump – HTML Extended remake with DLC. The Chawakorn filter shows Android packages beginning with com.chawakorn. The prefix alone does not identify the author. A game on several platforms appears in each relevant filter and counts once in All games.</p><h3>How to read the evidence</h3><p><b>Reference</b> covers three games preserved by the collector. Minion Jump is documented as unreleased. SuperKing has only an Android record. Neither contributes an iOS store ID.</p><p><b>Candidate</b> means the screenshots or listing details suggest a relationship. <b>Comparison</b> identifies games with similar mechanics and no verified link to the family. <b>Shared art</b> marks reused artwork across titles. <b>Possible lead</b> marks games with incomplete or conflicting evidence. <b>Listing only</b> identifies a historical description without a verified ID or image. Similarities alone cannot establish shared source code or unauthorized use.</p><h3>Sources and dates</h3><p>Android dates come from Google Play, Stahuj, APKPure and APKTurbo listings. They may reflect updates or publication dates. Other records link to MixRank, Apple-hosted screenshots, AppStorio and TouchArcade. Some images come from the illustrated catalog, dated December 5, 2026. External pages may change. Each group combines related versions, including free and paid editions. Sorting uses the earliest recorded date. Filtering by year checks every edition.</p><h3>Using the archive</h3><p>Open a game and choose a thumbnail to inspect the evidence. Press / to search. Bookmarks stay in this browser. Platform filters export the selected platform’s records. The Downloadable filter shows editions with Internet Archive files, Legacy Store records or APKPure links. Open a title to choose a file or go to the external listing. APKPure availability may vary. The Downloadable CSV includes only matching editions and their links. Fictional concepts are invented in 2026 and use AI-generated artwork. The icon layout uses recovered app icons. Initials mark entries whose original icon is unavailable.</p>';
  }
